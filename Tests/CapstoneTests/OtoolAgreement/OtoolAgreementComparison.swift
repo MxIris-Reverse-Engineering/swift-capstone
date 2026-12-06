@@ -36,12 +36,23 @@ struct OtoolAgreementComparison: Sendable {
     private(set) var addressDifferences: [Difference] = []
     /// Address operands otool printed in a form no address can be read from, by reason.
     private(set) var addressesNotComparable: [String: Int] = [:]
+    /// Words otool decodes and capstone decodes too but marks illegal
+    /// (`isIllegal`). The text comparison does not see them — capstone still prints
+    /// the instruction — but MachODisassembly prints such a word as `.long`.
+    private(set) var illegalWhereOtoolDecodes: [Difference] = []
+
+    /// Address operands left out of the comparison, every reason together.
+    var addressNotComparableCount: Int {
+        addressesNotComparable.values.reduce(0, +)
+    }
 
     init(sample: OtoolAgreementSample) throws {
         self.sample = sample
         let listing = try OtoolListing.load(path: sample.path, architecture: sample.architecture)
         let symbols = try SymbolAddresses.load(path: sample.path, architecture: sample.architecture)
-        let disassembler = try Disassembler<AArch64>(mode: .appleProprietary)
+        // The engine MachODisassembly decodes with: Apple's proprietary instructions,
+        // and words that do not decode skipped as data rather than stopping the pass.
+        let disassembler = try Disassembler<AArch64>(mode: .appleProprietary, skipData: SkipData())
 
         // Runs of consecutive words; otool prints `__text` without gaps, but a run
         // boundary costs nothing if it ever does not.
@@ -73,19 +84,28 @@ struct OtoolAgreementComparison: Sendable {
             let slice = bytes[offset...]
             let consumed = disassembler.forEachInstruction(in: slice.span.bytes, address: firstAddress + UInt64(offset)) { instruction in
                 let index = lines.startIndex + Int(instruction.address - firstAddress) / 4
-                compare(lines[index], with: CapstoneEntry(instruction), symbols: symbols)
+                if instruction.isData {
+                    recordUndecoded(lines[index])
+                } else {
+                    compare(lines[index], with: CapstoneEntry(instruction), symbols: symbols)
+                }
             }
             offset += consumed
             if offset < bytes.count {
-                // capstone stopped at a word it does not decode; record it and go on.
-                let line = lines[lines.startIndex + offset / 4]
-                if !line.isDecoded {
-                    record(.bothCouldNotDecode, line: line, otool: line.text, capstone: "")
-                } else {
-                    record(.capstoneCouldNotDecode, line: line, otool: line.text, capstone: "")
-                }
+                // Skipping data, capstone goes on past what it does not decode; should
+                // it ever stop, the word it stopped at is recorded and the pass goes on.
+                recordUndecoded(lines[lines.startIndex + offset / 4])
                 offset += 4
             }
+        }
+    }
+
+    /// A word capstone does not decode.
+    private mutating func recordUndecoded(_ line: OtoolListing.Line) {
+        if !line.isDecoded {
+            record(.bothCouldNotDecode, line: line, otool: line.text, capstone: "")
+        } else {
+            record(.capstoneCouldNotDecode, line: line, otool: line.text, capstone: "")
         }
     }
 
@@ -98,10 +118,13 @@ struct OtoolAgreementComparison: Sendable {
         /// displacement is the address (`ldr q1, 0x2bc0`); every other one's is the
         /// last immediate operand.
         let address: UInt64?
+        /// Whether capstone decodes the word to an instruction the architecture forbids.
+        let isIllegal: Bool
 
         init(_ instruction: borrowing InstructionView<AArch64>) {
             mnemonic = instruction.mnemonic
             operandsText = instruction.operandsText
+            isIllegal = instruction.isIllegal
             let operands = instruction.operands
             if let literal = operands.last?.memory, literal.base == .invalid, literal.index == nil {
                 address = UInt64(bitPattern: literal.displacement)
@@ -121,6 +144,9 @@ struct OtoolAgreementComparison: Sendable {
             return
         }
         comparedCount += 1
+        if capstone.isIllegal {
+            illegalWhereOtoolDecodes.append(Difference(address: line.address, word: line.word, otool: line.text, capstone: capstone.text))
+        }
 
         let capstoneTarget = capstone.address
         let otoolForm = OtoolListing.canonicalOtoolForm(of: line, symbols: symbols, capstoneTarget: capstoneTarget)
@@ -181,8 +207,13 @@ extension OtoolAgreementComparison {
         for (kind, count) in addressComparedCountByKind.sorted(by: { $0.key < $1.key }) {
             text += "    \(kind): \(count)\n"
         }
+        text += "address operands not comparable \(addressNotComparableCount)\n"
         for (reason, count) in addressesNotComparable.sorted(by: { $0.key < $1.key }) {
-            text += "address not comparable, \(reason): \(count)\n"
+            text += "    \(reason): \(count)\n"
+        }
+        text += "decoded by otool, marked illegal by capstone \(illegalWhereOtoolDecodes.count)\n"
+        for difference in illegalWhereOtoolDecodes.prefix(5) {
+            text += "    \(difference)\n"
         }
         text += "\n## Rules applied\n"
         for rule in OtoolListing.Rule.allCases {

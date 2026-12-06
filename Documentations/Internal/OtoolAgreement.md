@@ -14,12 +14,16 @@ CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests
 
 成败只认 `swift test` 的退出码。
 
+样本是跑测试那台 Mac 上的系统与 Xcode 二进制，不是 fixture。某个样本这台 Mac 上没有——Xcode 不在 `/Applications/Xcode.app`、系统还没有 `arm64e.x1` 切片——时，那个样本的两个测试用例都跳过（`Test.cancel`），原因写到标准错误（`skipped, <样本> is not on this Mac: …`），不算失败；有没有按文件是否存在、`xcrun lipo -archs` 列不列出那个架构判断（`OtoolAgreementSample.missingReason`，由不按需运行的 `OtoolAgreementSampleTests` 守住）。
+
 ## 比什么
 
 两个测试，参数都是下面的样本，每个样本只跑一次 otool 和一次解码，两个测试共用结果（`OtoolAgreementCache`）。
 
-- **`decodesEverySampleLikeOtool`**：`__TEXT,__text` 的每个字，Capstone（`Disassembler<AArch64>(mode: .appleProprietary)`，其余选项默认）的助记符和操作数与 otool 的比较。两边先各自过一遍规整规则；规整后仍不同的，要么落进一个具名的差异类别，要么让测试失败。另外 `capstoneCouldNotDecode` 虽然是一个报告类别，也让测试失败：otool 认得而 Capstone 解不出的字会让 Capstone 的线性反汇编停在那里。
-- **`addressOperandsAgreeEverywhere`**：三类地址操作数逐条数值相等——分支与调用的目标（`b`、`bl`、`b.<cond>`、`bc.<cond>`、`cbz` / `cbnz`、`tbz` / `tbnz`）、`adrp` 算出的页和 `adr` 算出的地址、字面量 `ldr` / `ldrsw` / `prfm` 的地址。比的是 Capstone 的 operand detail，不是它印出来的文本，因为下游读的是 detail。
+- **`decodesEverySampleLikeOtool`**：`__TEXT,__text` 的每个字，Capstone 的助记符和操作数与 otool 的比较。引擎与 MachOKitExtensions 的 `MachODisassembly` 用的一样：`Disassembler<AArch64>(mode: .appleProprietary, skipData: SkipData())`，解不出的字当数据跳过（`isData`），记进下面的「解不出」类别后接着解。两边先各自过一遍规整规则；规整后仍不同的，要么落进一个具名的差异类别，要么让测试失败。另外两项也让测试失败：
+  - `capstoneCouldNotDecode`（报告类别）：otool 认得而 Capstone 解不出的字。
+  - 「otool 解得出、Capstone 标为 illegal」（报告里的 `decoded by otool, marked illegal by capstone`）：Capstone 解出了指令、却标 `isIllegal`（架构不允许的写法，比如回写到自己传输寄存器的载入）。这类字照常参与文本比较，Capstone 印出的文本也可能与 otool 一致，但 `MachODisassembly` 把 `isIllegal` 的字印成 `.long`，注解汇编里就丢了一条 otool 认得的指令。
+- **`addressOperandsAgreeEverywhere`**：三类地址操作数逐条数值相等——分支与调用的目标（`b`、`bl`、`b.<cond>`、`bc.<cond>`、`cbz` / `cbnz`、`tbz` / `tbnz`）、`adrp` 算出的页和 `adr` 算出的地址、字面量 `ldr` / `ldrsw` / `prfm` 的地址。比的是 Capstone 的 operand detail，不是它印出来的文本，因为下游读的是 detail。otool 印成读不出地址的形式的（分支目标印成 `nm --defined-only` 查不到的名字、`adrp` 的操作数不是页数等）不参与比较，报告的 `address operands not comparable` 一行给出总数，下面按原因分列；结果表也记这个数，免得比较悄悄缩水。
 
 Capstone 的 detail 里地址放在哪，下游要知道：
 
@@ -85,18 +89,18 @@ Capstone 的 detail 里地址放在哪，下游要知道：
 
 ## 一次实跑的结果
 
-2026-12-06，macOS 27.2.1（26B131）、Xcode 27.2（27B52）的 otool（cctools-1040、LLVM 21），capstone 6.0.101（远端发布版）。八个样本共比较 9,304,376 个字、2,481,810 个地址操作数；**地址操作数差异 0**，规整后无法归类的差异 0，Capstone 解不出而 otool 解得出的字 0。
+2026-12-07，macOS 27.2.1（26B131）、Xcode 27.2（27B52）的 otool（cctools-1040、LLVM 21），capstone 6.0.101（远端发布版），引擎开 `skipData`。八个样本共比较 9,304,376 个字、2,481,810 个地址操作数；**地址操作数差异 0**，不可比较而没比的地址操作数 0，规整后无法归类的差异 0，Capstone 解不出而 otool 解得出的字 0，otool 解得出、Capstone 标为 illegal 的字 0。除这两项新计数外，各数与 2026-12-06 不开 `skipData` 的那次逐个相同。
 
-| 样本 | 比较的字 | 规整后一致 | 地址操作数（其中字面量 load） | 归类的差异 |
-|------|---------:|-----------:|-----------------:|-----------|
-| Finder arm64e | 2,126,866 | 2,126,866 | 620,880 | — |
-| Finder arm64e.x1 | 2,085,810 | 2,050,633 | 608,272 | `pointerAuthenticationLabelDropped` 35,177 |
-| ControlCenter arm64e | 1,745,555 | 1,745,555 | 418,768 | `bothCouldNotDecode` 8 |
-| ControlCenter arm64e.x1 | 1,690,599 | 1,666,149 | 405,383 | `pointerAuthenticationLabelDropped` 24,450；`bothCouldNotDecode` 8 |
-| Calculator arm64e | 258,707 | 258,707 | 59,027 | — |
-| Calculator arm64e.x1 | 252,213 | 249,281 | 57,566 | `pointerAuthenticationLabelDropped` 2,932 |
-| DVTFoundation arm64 | 974,972 | 974,972 | 276,417 | — |
-| dyld arm64e | 169,654 | 169,370 | 35,497（7） | `systemRegisterNamedOnlyByOtool` 284；`otoolCouldNotDecode` 4；`bothCouldNotDecode` 273 |
+| 样本 | 比较的字 | 规整后一致 | 地址操作数（其中字面量 load） | 不可比较的地址操作数 | otool 解得出、Capstone 标 illegal | 归类的差异 |
+|------|---------:|-----------:|-----------------:|---:|---:|-----------|
+| Finder arm64e | 2,126,866 | 2,126,866 | 620,880 | 0 | 0 | — |
+| Finder arm64e.x1 | 2,085,810 | 2,050,633 | 608,272 | 0 | 0 | `pointerAuthenticationLabelDropped` 35,177 |
+| ControlCenter arm64e | 1,745,555 | 1,745,555 | 418,768 | 0 | 0 | `bothCouldNotDecode` 8 |
+| ControlCenter arm64e.x1 | 1,690,599 | 1,666,149 | 405,383 | 0 | 0 | `pointerAuthenticationLabelDropped` 24,450；`bothCouldNotDecode` 8 |
+| Calculator arm64e | 258,707 | 258,707 | 59,027 | 0 | 0 | — |
+| Calculator arm64e.x1 | 252,213 | 249,281 | 57,566 | 0 | 0 | `pointerAuthenticationLabelDropped` 2,932 |
+| DVTFoundation arm64 | 974,972 | 974,972 | 276,417 | 0 | 0 | — |
+| dyld arm64e | 169,654 | 169,370 | 35,497（7） | 0 | 0 | `systemRegisterNamedOnlyByOtool` 284；`otoolCouldNotDecode` 4；`bothCouldNotDecode` 273 |
 
 「比较的字」不含两边或 otool 解不出的字，所以与 `bothCouldNotDecode`、`otoolCouldNotDecode` 不重叠。dyld 的 4 个 `otoolCouldNotDecode` 都在它放进 `__text` 的 SHA-256 常量表 `K256`（`0x820d0` 起）里，是数据，不是代码；例如 `0x9bdc06a7`，Capstone 解成 `umulh`，但它的 Ra 字段（第 10–14 位）是 1，不是编码要求的 `11111`，LLVM 因此拒绝。Capstone 对这类「应为 1」的位更宽松，落在数据上无害。dyld 的 7 条字面量 load 里，4 条 `ldr q…`（`0x2cb4` 等）是真正的代码，另外 3 条（`prfm`、`ldr d28`、`ldrsw`）也在 `K256` 里，是数据被当成指令解出来的，但地址照样一致。
 

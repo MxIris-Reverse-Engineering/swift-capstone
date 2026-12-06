@@ -12,6 +12,37 @@ struct OtoolAgreementSample: Sendable, CustomTestStringConvertible {
         "\((path as NSString).lastPathComponent) \(architecture)"
     }
 
+    /// Why this Mac has no such sample — the file is not there (Xcode lives
+    /// elsewhere), or has no such slice (no `arm64e.x1` before macOS 27) — or `nil`.
+    var missingReason: String? {
+        guard FileManager.default.fileExists(atPath: path) else {
+            return "\(path) does not exist"
+        }
+        guard let output = try? ToolRunner.run(["lipo", "-archs", path]) else {
+            return "lipo cannot read the architectures of \(path)"
+        }
+        let architectures = String(decoding: output, as: UTF8.self).split(whereSeparator: \.isWhitespace)
+        guard architectures.contains(Substring(architecture)) else {
+            return "\(path) has no \(architecture) slice, only \(architectures.joined(separator: " "))"
+        }
+        return nil
+    }
+
+    /// Skips the running test case when this Mac has no such sample: the samples
+    /// are binaries of the Mac the suite runs on, not fixtures. The reason goes to
+    /// standard error as well, since the console does not print a cancelled case's
+    /// comment. `false` when the case should go on.
+    func skipsWhenMissing() throws -> Bool {
+        guard let reason = missingReason else { return false }
+        let message = "skipped, \(testDescription) is not on this Mac: \(reason)"
+        fputs(message + "\n", stderr)
+        #if compiler(>=6.3)
+        try Test.cancel(Comment(rawValue: message))
+        #else
+        return true
+        #endif
+    }
+
     static let all: [OtoolAgreementSample] = {
         let finder = "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"
         let controlCenter = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
@@ -52,6 +83,7 @@ enum OtoolAgreementEnvironment {
 struct OtoolAgreementTests {
     @Test("capstone decodes every sample as otool does, up to named spelling differences", arguments: OtoolAgreementSample.all)
     func decodesEverySampleLikeOtool(sample: OtoolAgreementSample) async throws {
+        guard try !sample.skipsWhenMissing() else { return }
         let comparison = try await OtoolAgreementCache.shared.comparison(of: sample)
         comparison.writeReport()
         Attachment.record(comparison.report, named: "\(sample.testDescription).txt")
@@ -67,17 +99,40 @@ struct OtoolAgreementTests {
             Issue.record("\(sample.testDescription): capstone could not decode \(difference)")
         }
         #expect(undecoded.isEmpty, "\(undecoded.count) words otool decodes and capstone does not")
+        // Compared as text like any other, but MachODisassembly prints a word capstone
+        // marks illegal as `.long`: a real instruction would be lost from its listing.
+        let illegal = comparison.illegalWhereOtoolDecodes
+        for difference in illegal.prefix(40) {
+            Issue.record("\(sample.testDescription): capstone marks illegal \(difference)")
+        }
+        #expect(illegal.isEmpty, "\(illegal.count) words otool decodes and capstone marks illegal")
         #expect(comparison.comparedCount > 0)
     }
 
     @Test("branch targets, adrp / adr addresses and literal addresses agree everywhere", arguments: OtoolAgreementSample.all)
     func addressOperandsAgreeEverywhere(sample: OtoolAgreementSample) async throws {
+        guard try !sample.skipsWhenMissing() else { return }
         let comparison = try await OtoolAgreementCache.shared.comparison(of: sample)
         for difference in comparison.addressDifferences.prefix(40) {
             Issue.record("\(sample.testDescription): \(difference)")
         }
         #expect(comparison.addressDifferences.isEmpty, "\(comparison.addressDifferences.count) address operands differ")
         #expect(comparison.addressComparedCount > 0)
+    }
+}
+
+/// A sample this Mac does not have is skipped, not failed: whether it is here is
+/// read off the file and its slices.
+@Suite(.enabled(if: ToolRunner.isAvailable("lipo"), "lipo reads a file's slices"))
+struct OtoolAgreementSampleTests {
+    @Test func aFileThatIsNotThereIsMissing() {
+        let sample = OtoolAgreementSample(path: "/nonexistent/OtoolAgreementSample", architecture: "arm64")
+        #expect(sample.missingReason?.contains("does not exist") == true)
+    }
+
+    @Test func aSliceTheFileDoesNotHaveIsMissing() {
+        let sample = OtoolAgreementSample(path: "/usr/lib/dyld", architecture: "ppc")
+        #expect(sample.missingReason?.contains("has no ppc slice") == true)
     }
 }
 
