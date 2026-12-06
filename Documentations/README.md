@@ -27,4 +27,5 @@ swift-capstone 的项目文档。每新增或重命名一份文档，都要在�
 |------|--------|
 | [实现说明：解码引擎](Internal/Disassembler.md) | `Disassembler` 的缓冲复用与嵌套解码、capstone 残留标志与 skipdata 偏移的处理、数据条目、`@safe` / `unsafe` 的边界、性能与已知降级 |
 | [实现说明：代码生成](Internal/CodeGeneration.md) | 生成器生成什么、语义配置怎么写、各类报错的含义、适配下一个架构的步骤，以及与提案 0001 的差异 |
+| [与 otool 整镜像对拍](Internal/OtoolAgreement.md) | 按需运行的 `OtoolAgreementTests` 怎么跑、样本、规整规则与差异类别、Capstone 在 detail 里放地址的位置，以及一次实跑的结果 |
 | [代码审查已裁决清单](Internal/ReviewVerdicts.md) | 审查中判为误报、不修或推迟的发现及理由；每次审查先对照它 |
