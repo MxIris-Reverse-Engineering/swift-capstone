@@ -92,8 +92,10 @@ struct OtoolAgreementTests {
             Issue.record("\(sample.testDescription): \(difference)")
         }
         #expect(unexplained.isEmpty, "\(unexplained.count) differences no named category explains")
-        // Reported as a category, but a gap all the same: capstone's linear
-        // disassembly stops at a word it cannot decode.
+        // Reported as a category, but a gap all the same: the engine runs
+        // with `skipData`, so a word capstone cannot decode is marked as data
+        // and disassembly carries on past it, while otool decodes that word
+        // as an instruction.
         let undecoded = comparison.explainedDifferences[.capstoneCouldNotDecode, default: []]
         for difference in undecoded.prefix(40) {
             Issue.record("\(sample.testDescription): capstone could not decode \(difference)")
