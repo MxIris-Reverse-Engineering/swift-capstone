@@ -31,6 +31,7 @@
 - Keep the package in Swift 6 mode: Swift 5 mode lets a non-Sendable type through a `Sendable` requirement silently, so `SendableTests` would stop catching anything.
 - Expected values must come from the instruction encoding or the capstone headers, never from re-running the wrapper — a test that recomputes the implementation's answer can never disagree with it.
 - Also run `swift test --traits AARCH64,SH`. It compiles SH into the engine without a wrapper, the only configuration in which `Architecture.isCompiledIn` reports an architecture this package has no `DisassemblyArchitecture` type for.
+- After upgrading capstone, or changing how the engine decodes AArch64, rerun the opt-in whole-image comparison with `otool -tV`: `CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests`. A plain `swift test` skips it. Address-operand differences must stay at 0; how to read the report, the normalization rules and the difference categories are in `Documentations/Internal/OtoolAgreement.md`.
 - For coverage checks, run `swift test --enable-code-coverage` and inspect the `.build` artifacts; aim to touch new instruction paths and error cases.
 
 ## Commit & Pull Request Guidelines
