@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Draft - 7.1：寄存器属性、少拷贝的操作数读取与自动检查</title>
+<title>0005 - 7.1：寄存器属性、少拷贝的操作数读取与自动检查</title>
 <style id="proposal-page-style">
 /* Evolution proposal page, shared style (style A, "Apple documentation").
    The source is ProposalPage.css next to the proposals. Pages do not link it: Quick Look
@@ -177,13 +177,13 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
 <div class="page">
 
 <header class="doc-header">
-  <p class="eyebrow"><span class="crumb">swift-capstone</span><span class="crumb">Evolutions</span><span class="crumb">Draft</span></p>
-  <h1><span class="proposal-number">Draft</span> 7.1：寄存器属性、少拷贝的操作数读取与自动检查</h1>
+  <p class="eyebrow"><span class="crumb">swift-capstone</span><span class="crumb">Evolutions</span><span class="crumb">0005</span></p>
+  <h1><span class="proposal-number">0005</span> 7.1：寄存器属性、少拷贝的操作数读取与自动检查</h1>
   <dl class="meta">
-    <div><dt>状态</dt><dd><span class="status status-in-progress">In Progress</span></dd></div>
+    <div><dt>状态</dt><dd><span class="status status-implemented">Implemented</span></dd></div>
     <div><dt>最后更新</dt><dd>2026-12-22</dd></div>
     <div><dt>项目类型</dt><dd>库</dd></div>
-    <div><dt>原文</dt><dd><code>draft-api-polish-7-1.md</code></dd></div>
+    <div><dt>原文</dt><dd><code>0005-api-polish-7-1.md</code></dd></div>
   </dl>
 </header>
 
@@ -504,7 +504,7 @@ jobs:
       <tr><td><strong>4. 删除 <code>Sources/Ccapstone/</code></strong></td><td>无</td><td>构建与测试不受影响</td><td><code>swift build --enable-all-traits --build-tests</code> 退出码 0</td><td>完成。Xcode 26.6 与 27.2 上退出码都是 0</td></tr>
       <tr><td><strong>5. CI</strong></td><td>步骤 3（否则「生成文件是否过期」一上来就报红）</td><td>五项并行，一项失败不影响其余；任何一项非零退出就报红</td><td>五条命令先在本机用 Xcode 26.6 各跑一遍，退出码都是 0；推送 <code>next</code> 后 <code>gh run watch</code> 五项全绿</td><td>本机部分完成。五条命令在 Xcode 26.6 上退出码都是 0；GitHub 上的运行要等推送 <code>next</code></td></tr>
       <tr><td><strong>C1. 检查点：整包可发版</strong></td><td>步骤 1–5</td><td>—</td><td>Xcode 27.2 与 26.6 各跑默认测试、<code>AARCH64,SH</code> 测试、全 trait 编译，退出码都是 0；27.2 下项目源码零警告；<code>CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests</code> 退出码 0，地址操作数差异为 0</td><td>完成。两个 Xcode 上三项退出码都是 0，27.2 下项目源码零警告；otool 对比退出码 0，8 个样本共 2,486,580 个地址操作数，差异 0</td></tr>
-      <tr><td><strong>6. 发 7.1.0</strong>（不改代码）</td><td>C1；推送、快进 <code>main</code>、打 tag 前各自由用户确认</td><td><code>main</code> 与 <code>next</code> 指向同一提交；7.1.0 能被 <code>from: "7.0.0"</code> 的下游解析到</td><td><code>git rev-parse origin/main origin/next</code> 两行相同；<code>gh release view 7.1.0</code> 或 tag 存在；swift-disassembler 用 7.1.0 编译，退出码 0</td><td>未做，发版另行确认</td></tr>
+      <tr><td><strong>6. 发 7.1.0</strong>（不改代码）</td><td>C1；推送、快进 <code>main</code>、打 tag 前各自由用户确认</td><td><code>main</code> 与 <code>next</code> 指向同一提交；7.1.0 能被 <code>from: "7.0.0"</code> 的下游解析到</td><td><code>git rev-parse origin/main origin/next</code> 两行相同；<code>gh release view 7.1.0</code> 或 tag 存在；swift-disassembler 用 7.1.0 编译，退出码 0</td><td>未做，见「后续项」</td></tr>
     </tbody>
   </table>
   </div>
@@ -535,6 +535,7 @@ jobs:
 
 <section id="follow-ups">
   <h2>后续项</h2>
+  <p>发 7.1.0（落地步骤 6）：代码先落到 <code>next</code>，把 <code>main</code> 快进过来和打 tag 由用户另行决定。</p>
   <p>以下都会破坏现有写法，要三个下游一起改，留给 8.0，另写提案：</p>
   <ul>
     <li>操作数的值改成带值的枚举，一个 <code>switch</code> 就能取值，取代现在的类型擦除属性 <code>value</code>。</li>
@@ -548,7 +549,7 @@ jobs:
 <section id="log">
   <h2>决策日志</h2>
   <details>
-    <summary>12 条，最近一条：实现完成，待用户看过后收尾</summary>
+    <summary>13 条，最近一条：In Progress → Implemented，编号 0005</summary>
     <div class="details-body">
       <div class="table-wrap">
       <table>
@@ -566,6 +567,7 @@ jobs:
           <tr><td class="numeric">2026-12-22</td><td>bpf.h 小节标题并进上一个常量的注释，不修</td><td>与合法的换行续写写法相同，生成器分不出来；登记在已裁决清单</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>Draft → Accepted</td><td>用户批准，开始实现；各步在当前会话里做，不交给 subagent</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>实现完成，待用户看过后收尾</td><td>步骤 1–5 与检查点完成；步骤 6 发版另行确认。文档判断：两份实现说明、README、AGENTS.md、DocC 首页已同批更新，不另写使用指南，没有新术语</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>In Progress → Implemented，编号 0005</td><td>用户看过后收尾；各共享分支上的最大编号是 0004，加一</td></tr>
         </tbody>
       </table>
       </div>

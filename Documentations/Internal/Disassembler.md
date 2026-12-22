@@ -1,7 +1,8 @@
 # 解码引擎：实现说明
 
 > 配套提案见[0003 - 用新 Swift 特性重写封装层](../Evolutions/0003-rewrite-with-modern-swift.md)，
-> 之后的小幅调整见[0004 - 重写之后的现代化收尾](../Evolutions/0004-modernization-follow-up.md)。
+> 之后的小幅调整见[0004 - 重写之后的现代化收尾](../Evolutions/0004-modernization-follow-up.md)与
+> [0005 - 7.1：寄存器属性、少拷贝的操作数读取与自动检查](../Evolutions/0005-api-polish-7-1.md)。
 > 本文记录 `Disassembler` 实际怎么建成、哪些决定在代码里看不出原因、已知的降级。面向维护者；调用方要遵守的
 > 契约写在 DocC 文章 [Streaming and Snapshots](../../Sources/Capstone/Capstone.docc/StreamingAndSnapshots.md) 里。
 

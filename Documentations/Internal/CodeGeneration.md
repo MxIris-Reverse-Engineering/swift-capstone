@@ -1,7 +1,8 @@
 # 代码生成：实现说明
 
 > 配套提案见 [0001 - 适配 capstone v6](../Evolutions/0001-adapt-capstone-v6.md)；别名常量的类型、参数检查等
-> 后来的修正见[0004 - 重写之后的现代化收尾](../Evolutions/0004-modernization-follow-up.md)。
+> 后来的修正见[0004 - 重写之后的现代化收尾](../Evolutions/0004-modernization-follow-up.md)，注释归属与 CI 见
+> [0005 - 7.1：寄存器属性、少拷贝的操作数读取与自动检查](../Evolutions/0005-api-polish-7-1.md)。
 > 本文记录生成器实际怎么落地、维护时必须遵守的约定、与提案的差异以及已知降级。面向维护者。
 
 ## 背景与目标
