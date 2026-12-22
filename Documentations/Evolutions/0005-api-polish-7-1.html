@@ -450,7 +450,7 @@ jobs:
           - name: Example
             command: swift test --package-path Examples/cstool
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Select Xcode 26.6
         run: sudo xcode-select --switch /Applications/Xcode_26.6.app
       - run: swift --version
