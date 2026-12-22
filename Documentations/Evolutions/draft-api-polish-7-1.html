@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Draft - 7.1：寄存器属性、少拷贝的操作数读取与自动检查</title>
+<style id="proposal-page-style">
+/* Evolution proposal page, shared style (style A, "Apple documentation").
+   The source is ProposalPage.css next to the proposals. Pages do not link it: Quick Look
+   previews run sandboxed and read only the previewed file, so each page carries a copy in
+   <style id="proposal-page-style">, written by sync_proposal_styles.py (evolution skill).
+   Edit ProposalPage.css, then run the script; never edit the copy inside a page.
+   Page-specific rules go in a separate <style> block in the page, never here. */
+:root {
+  --background: #ffffff; --foreground: #1d1d1f; --secondary: #6e6e73; --separator: #d2d2d7;
+  --panel: #f5f5f7; --code-background: #f2f2f4; --accent: #0071e3;
+  --added: #1f8a4c; --added-fill: #e3f5ea;
+  --changed: #b26a00; --changed-fill: #fdf0db;
+  --removed: #c62828; --removed-fill: #fbe4e4;
+  --moved: #0066cc; --moved-fill: #e5f0fc;
+  --kept: #6e6e73; --kept-fill: #ececef;
+  --token-keyword: #ad3da4; --token-type: #3900a0; --token-string: #c41a16; --token-number: #1c00cf;
+  --token-comment: #707f8c; --token-macro: #643820;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1c1c1e; --foreground: #f2f2f7; --secondary: #a1a1a6; --separator: #3a3a3c;
+    --panel: #2c2c2e; --code-background: #2a2a2d; --accent: #4ea1ff;
+    --added: #4cd281; --added-fill: #183826;
+    --changed: #ffb340; --changed-fill: #3d2c10;
+    --removed: #ff6b6b; --removed-fill: #3d1a1a;
+    --moved: #5aa9ff; --moved-fill: #142b45;
+    --kept: #b0b0b5; --kept-fill: #333336;
+    --token-keyword: #fc5fa3; --token-type: #d0a8ff; --token-string: #fc6a5d; --token-number: #d0bf69;
+    --token-comment: #7f8c98; --token-macro: #fd8f3f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased; }
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; }
+.svg-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Header */
+.eyebrow { margin: 0 0 6px; font-size: 13px; color: var(--secondary); }
+.crumb + .crumb::before { content: " / "; }
+h1 { font-size: 28px; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 12px; }
+h1 code { font-size: 0.8em; }
+.proposal-number { color: var(--secondary); margin-right: 4px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; font-size: 13px; color: var(--secondary); }
+.meta div { display: flex; gap: 6px; align-items: baseline; }
+.meta dd { margin: 0; color: var(--foreground); }
+.meta dd code { font-size: 12px; }
+.status { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--kept); background: var(--kept-fill); }
+.status-accepted { color: var(--moved); background: var(--moved-fill); }
+.status-in-progress { color: var(--changed); background: var(--changed-fill); }
+.status-implemented { color: var(--added); background: var(--added-fill); }
+.status-rejected, .status-withdrawn { color: var(--removed); background: var(--removed-fill); }
+
+/* Table of contents */
+.toc { margin: 22px 0 8px; padding: 8px 10px; background: var(--panel); border-radius: 12px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.toc li { margin: 0; }
+.toc a { display: inline-block; padding: 3px 11px; border-radius: 999px; color: var(--accent); text-decoration: none; font-size: 14px; }
+.toc a:hover { background: var(--background); }
+
+/* Text */
+section { scroll-margin-top: 16px; }
+h2 { font-size: 21px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--separator); }
+h3 { font-size: 16px; margin: 22px 0 8px; }
+h4 { font-size: 15px; margin: 18px 0 6px; }
+p { margin: 10px 0; }
+a { color: var(--accent); }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+blockquote { margin: 12px 0; padding: 2px 14px; border-left: 3px solid var(--separator); color: var(--secondary); }
+hr { border: none; border-top: 1px solid var(--separator); margin: 24px 0; }
+
+/* Code */
+code { font: 0.86em/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-background); padding: 1px 5px; border-radius: 5px; }
+pre { background: var(--code-background); border-radius: 10px; padding: 14px 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+pre code { font: inherit; background: none; padding: 0; border-radius: 0; }
+.token-keyword { color: var(--token-keyword); font-weight: 600; }
+.token-type { color: var(--token-type); }
+.token-string { color: var(--token-string); }
+.token-number { color: var(--token-number); }
+.token-comment { color: var(--token-comment); }
+.token-macro { color: var(--token-macro); }
+
+/* Callouts */
+.callout { background: var(--panel); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+.callout-note { border-left-color: var(--secondary); }
+.callout-warning { border-left-color: var(--changed); }
+.callout-title { margin: 0 0 6px; font-weight: 600; }
+.callout > :last-child { margin-bottom: 0; }
+.callout ol, .callout ul { margin: 6px 0 0; }
+
+/* Diagrams */
+.legend { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--secondary); }
+.legend li { margin: 0; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; vertical-align: -2px; margin-right: 6px; }
+.swatch-added { background: var(--added-fill); border-color: var(--added); }
+.swatch-changed { background: var(--changed-fill); border-color: var(--changed); }
+.swatch-removed { background: var(--removed-fill); border-color: var(--removed); border-style: dashed; }
+.swatch-moved { background: var(--moved-fill); border-color: var(--moved); }
+.swatch-kept { background: var(--kept-fill); border-color: var(--kept); }
+.figure { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--separator); border-radius: 12px; padding: 12px; margin: 12px 0; }
+.figure svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.figure-narrow svg { min-width: 0; max-width: 640px; margin: 0 auto; }
+.figure-caption { font-size: 13px; color: var(--secondary); margin-top: 8px; }
+svg text { font: 12px ui-monospace, "SF Mono", Menlo, monospace; fill: var(--foreground); }
+svg .group-label { font-size: 13px; font-weight: 700; }
+svg .caption { font-size: 10.5px; fill: var(--secondary); }
+svg .strike { text-decoration: line-through; }
+svg .group { fill: none; stroke: var(--separator); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .box-added { fill: var(--added-fill); stroke: var(--added); stroke-width: 1.5; }
+svg .box-changed { fill: var(--changed-fill); stroke: var(--changed); stroke-width: 1.5; }
+svg .box-removed { fill: var(--removed-fill); stroke: var(--removed); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .box-moved { fill: var(--moved-fill); stroke: var(--moved); stroke-width: 1.5; }
+svg .box-kept { fill: var(--kept-fill); stroke: var(--kept); stroke-width: 1.2; }
+svg .arrow { fill: none; stroke: var(--secondary); stroke-width: 1.4; marker-end: url(#arrowhead); }
+svg .arrow-weak { stroke-dasharray: 4 3; }
+svg .arrow-removed { stroke: var(--removed); stroke-dasharray: 4 3; }
+svg .arrowhead { fill: var(--secondary); }
+
+/* Hierarchy trees: nested ul/li drawn with connector lines; never a text tree in a pre */
+.tree { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--separator); border-radius: 12px; padding: 10px 14px; margin: 12px 0;
+  font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { position: relative; margin: 0; padding: 3px 0; }
+.tree li li { padding-left: 24px; }
+.tree li li::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px solid var(--kept); }
+.tree li li:last-child::before { bottom: auto; height: 15px; }
+.tree li li::after { content: ""; position: absolute; left: 8px; top: 15px; width: 12px; border-top: 1px solid var(--kept); }
+.tree .node { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 6px; border: 1.2px solid var(--kept); background: var(--kept-fill); }
+.tree .node-added { border: 1.5px solid var(--added); background: var(--added-fill); }
+.tree .node-changed { border: 1.5px solid var(--changed); background: var(--changed-fill); }
+.tree .node-removed { border: 1.5px dashed var(--removed); background: var(--removed-fill); text-decoration: line-through; }
+.tree .node-moved { border: 1.5px solid var(--moved); background: var(--moved-fill); }
+.tree .type { color: var(--secondary); }
+.tree .note { margin-left: 10px; font-size: 11.5px; color: var(--secondary); overflow-wrap: anywhere; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { border: 1px solid var(--separator); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--panel); font-weight: 600; }
+.numeric { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; white-space: nowrap; padding: 0 7px; border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--kept); background: var(--kept-fill); }
+.tag-added { color: var(--added); background: var(--added-fill); }
+.tag-changed { color: var(--changed); background: var(--changed-fill); }
+.tag-removed { color: var(--removed); background: var(--removed-fill); }
+.tag-moved { color: var(--moved); background: var(--moved-fill); }
+
+/* Collapsible sections */
+details { border: 1px solid var(--separator); border-radius: 12px; margin: 12px 0; overflow: hidden; }
+summary { cursor: pointer; list-style: none; padding: 11px 16px; font-weight: 600; background: var(--panel); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "›"; display: inline-block; width: 1em; color: var(--secondary); -webkit-transition: -webkit-transform 0.15s; transition: transform 0.15s; }
+details[open] > summary::before { -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+details[open] > summary { border-bottom: 1px solid var(--separator); }
+.details-body { padding: 4px 16px 12px; }
+
+@media (max-width: 640px) {
+  .page { padding: 20px 16px 56px; }
+  h1 { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<svg class="svg-definitions" aria-hidden="true" focusable="false">
+  <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+</svg>
+<div class="page">
+
+<header class="doc-header">
+  <p class="eyebrow"><span class="crumb">swift-capstone</span><span class="crumb">Evolutions</span><span class="crumb">Draft</span></p>
+  <h1><span class="proposal-number">Draft</span> 7.1：寄存器属性、少拷贝的操作数读取与自动检查</h1>
+  <dl class="meta">
+    <div><dt>状态</dt><dd><span class="status status-accepted">Accepted</span></dd></div>
+    <div><dt>最后更新</dt><dd>2026-12-22</dd></div>
+    <div><dt>项目类型</dt><dd>库</dd></div>
+    <div><dt>原文</dt><dd><code>draft-api-polish-7-1.md</code></dd></div>
+  </dl>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#summary">摘要</a></li>
+    <li><a href="#architecture">架构图</a></li>
+    <li><a href="#map">改动地图</a></li>
+    <li><a href="#motivation">动机</a></li>
+    <li><a href="#proposal">提议方案</a></li>
+    <li><a href="#design">详细设计</a></li>
+    <li><a href="#research">调研</a></li>
+    <li><a href="#impact">影响</a></li>
+    <li><a href="#steps">落地步骤</a></li>
+    <li><a href="#results">实测结果</a></li>
+    <li><a href="#follow-ups">后续项</a></li>
+    <li><a href="#log">决策日志</a></li>
+  </ol>
+</nav>
+
+<main class="content">
+
+<section id="summary">
+  <h2>摘要</h2>
+  <p>不破坏现有代码的一批改进，发 7.1.0。调用方能直接问一个寄存器的编号、位宽和它所属的完整寄存器，不用再自己换算；逐个读操作数时不再每次拷贝整个操作数数组；生成的枚举去掉约两万行无用注释，代码补全和文档里只剩有意义的说明；仓库第一次有自动检查，生成文件过期或某个架构编不过时会直接报红。7.0.0 之后已修好、还没发版的问题随这一版一起发出。</p>
+</section>
+
+<section id="architecture">
+  <h2>架构图</h2>
+  <ul class="legend">
+    <li><i class="swatch swatch-added"></i>新增</li>
+    <li><i class="swatch swatch-changed"></i>修改</li>
+    <li><i class="swatch swatch-removed"></i>删除</li>
+    <li><i class="swatch swatch-kept"></i>不变</li>
+  </ul>
+  <div class="figure">
+  <svg viewBox="0 0 1000 420" role="img" aria-label="What changes in the package">
+    <rect class="group" x="10" y="10" width="470" height="220" rx="10"/>
+    <text class="group-label" x="22" y="30">Sources/Capstone/</text>
+    <rect class="box-changed" x="25" y="42" width="440" height="44" rx="6"/><text x="35" y="60">AArch64+InstructionView.swift</text><text class="caption" x="35" y="77">reads one operand, not the whole array</text>
+    <rect class="box-added" x="25" y="96" width="440" height="44" rx="6"/><text x="35" y="114">AArch64Register.swift</text><text class="caption" x="35" y="131">number, bit width, full-width register</text>
+    <rect class="box-changed" x="25" y="150" width="440" height="60" rx="6"/><text x="35" y="170">*Enums.swift, Architecture+Generated.swift</text><text class="caption" x="35" y="190">regenerated, comments only</text>
+
+    <rect class="group" x="520" y="10" width="470" height="110" rx="10"/>
+    <text class="group-label" x="532" y="30">Sources/CapstoneEnumsGenerator/</text>
+    <rect class="box-changed" x="535" y="42" width="440" height="60" rx="6"/><text x="545" y="62">CapstoneEnumsGenerator.swift</text><text class="caption" x="545" y="82">a comment belongs to the constant next to it</text>
+
+    <rect class="group" x="520" y="140" width="470" height="90" rx="10"/>
+    <text class="group-label" x="532" y="160">Sources/</text>
+    <rect class="box-removed" x="535" y="170" width="440" height="44" rx="6"/><text class="strike" x="545" y="188">Ccapstone/</text><text class="caption" x="545" y="205">no target uses it</text>
+
+    <rect class="group" x="10" y="250" width="470" height="150" rx="10"/>
+    <text class="group-label" x="22" y="270">Tests/CapstoneTests/</text>
+    <rect class="box-added" x="25" y="282" width="440" height="44" rx="6"/><text x="35" y="300">OperandReadingTests.swift</text><text class="caption" x="35" y="317">all 16 slots</text>
+    <rect class="box-added" x="25" y="336" width="440" height="44" rx="6"/><text x="35" y="354">AArch64RegisterTests.swift</text><text class="caption" x="35" y="371">every register by its header name</text>
+
+    <rect class="group" x="520" y="250" width="470" height="150" rx="10"/>
+    <text class="group-label" x="532" y="270">.github/workflows/</text>
+    <rect class="box-added" x="535" y="282" width="440" height="98" rx="6"/><text x="545" y="302">ci.yml</text>
+    <text class="caption" x="545" y="321">tests · tests with SH · every architecture compiles</text>
+    <text class="caption" x="545" y="339">generated files are current · example</text>
+    <text class="caption" x="545" y="357">Xcode 26.6, five jobs in parallel</text>
+
+    <path class="arrow" d="M 535 72 C 505 72, 500 180, 467 180"/>
+  </svg>
+  </div>
+  <p class="figure-caption">改了什么。箭头：生成器重新产出枚举文件。</p>
+
+  <div class="figure">
+  <svg viewBox="0 0 1000 250" role="img" aria-label="Reading one operand, before and after">
+    <text class="group-label" x="12" y="24">before</text>
+    <rect class="box-kept" x="10" y="36" width="290" height="60" rx="6"/><text x="20" y="58">cs_detail.aarch64.operands</text><text class="caption" x="20" y="79">16 x 72 bytes</text>
+    <rect class="box-removed" x="440" y="36" width="230" height="60" rx="6"/><text x="450" y="58">copy on the stack</text><text class="caption" x="450" y="79">all 16 operands</text>
+    <rect class="box-kept" x="810" y="36" width="180" height="60" rx="6"/><text x="820" y="58">Operand</text><text class="caption" x="820" y="79">72 bytes</text>
+    <path class="arrow" d="M 300 66 L 438 66"/><text class="caption" x="322" y="56">1152 bytes</text>
+    <path class="arrow" d="M 670 66 L 808 66"/><text class="caption" x="702" y="56">72 bytes</text>
+
+    <text class="group-label" x="12" y="144">after</text>
+    <rect class="box-kept" x="10" y="156" width="290" height="60" rx="6"/><text x="20" y="178">cs_detail.aarch64.operands.2</text><text class="caption" x="20" y="199">one tuple element</text>
+    <rect class="box-added" x="440" y="156" width="230" height="60" rx="6"/><text x="450" y="178">capstoneOperand(at:)</text><text class="caption" x="450" y="199">switch over the 16 elements</text>
+    <rect class="box-kept" x="810" y="156" width="180" height="60" rx="6"/><text x="820" y="178">Operand</text><text class="caption" x="820" y="199">72 bytes</text>
+    <path class="arrow" d="M 300 186 L 438 186"/><text class="caption" x="330" y="176">72 bytes</text>
+    <path class="arrow" d="M 670 186 L 808 186"/>
+  </svg>
+  </div>
+  <p class="figure-caption">读一个操作数的数据流，以 <code>operand(at: 2)</code> 为例。</p>
+</section>
+
+<section id="map">
+  <h2>改动地图</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>文件 / 类型</th><th>动作</th><th>改什么</th><th>为什么</th><th>步骤</th></tr></thead>
+    <tbody>
+      <tr><td><code>Sources/Capstone/AArch64+InstructionView.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>新增内部的 <code>capstoneOperand(at:)</code>；<code>operand(at:)</code>、<code>operands</code> 改走它</td><td>去掉 1152 字节的整块拷贝</td><td class="numeric">1</td></tr>
+      <tr><td><code>Tests/CapstoneTests/OperandReadingTests.swift</code></td><td><span class="tag tag-added">新增</span></td><td>手工填好 16 个操作数的 <code>cs_detail</code>，核对每个下标</td><td>没有真实指令能用到全部 16 个位置，<code>switch</code> 写错一行看不出来</td><td class="numeric">1</td></tr>
+      <tr><td><code>Package.swift</code> · <code>CapstoneTests</code></td><td><span class="tag tag-changed">修改</span></td><td>测试 target 加 <code>Ccapstone</code> 依赖</td><td>上一行要构造 C 结构体</td><td class="numeric">1</td></tr>
+      <tr><td><code>Sources/Capstone/AArch64Register.swift</code></td><td><span class="tag tag-added">新增</span></td><td><code>AArch64Reg</code> 的四个公开属性</td><td>取代三个下游的手写换算</td><td class="numeric">2</td></tr>
+      <tr><td><code>Tests/CapstoneTests/AArch64RegisterTests.swift</code></td><td><span class="tag tag-added">新增</span></td><td>按寄存器名逐个核对四个属性</td><td>守住原始值连续这个前提</td><td class="numeric">2</td></tr>
+      <tr><td><code>CapstoneEnumsGenerator.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>新增 <code>documentation(for:in:)</code>，两处取常量注释的地方改用它</td><td>注释只留给紧挨着的常量</td><td class="numeric">3</td></tr>
+      <tr><td><code>CapstoneEnumsGeneratorTests.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>新增注释归属的用例</td><td>先红后绿</td><td class="numeric">3</td></tr>
+      <tr><td><code>Sources/Capstone/*Enums.swift</code>、<code>Architecture+Generated.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>重新生成</td><td>只有注释变化</td><td class="numeric">3</td></tr>
+      <tr><td><code>Sources/Ccapstone/</code></td><td><span class="tag tag-removed">删除</span></td><td>两个文件</td><td>没有 target 引用</td><td class="numeric">4</td></tr>
+      <tr><td><code>.github/workflows/ci.yml</code></td><td><span class="tag tag-added">新增</span></td><td>五项检查</td><td>手动检查会漏</td><td class="numeric">5</td></tr>
+      <tr><td><code>README.md</code></td><td><span class="tag tag-changed">修改</span></td><td>用法里加寄存器属性；<code>--check</code> 一段改为「CI 会运行」</td><td>与现状一致</td><td class="numeric">2、5</td></tr>
+      <tr><td><code>AGENTS.md</code></td><td><span class="tag tag-changed">修改</span></td><td>写明 CI 跑哪几项</td><td>同上</td><td class="numeric">5</td></tr>
+      <tr><td><code>Capstone.docc/Capstone.md</code></td><td><span class="tag tag-changed">修改</span></td><td>AArch64 主题里列出 <code>AArch64Reg</code></td><td>新属性在文档里找得到</td><td class="numeric">2</td></tr>
+      <tr><td><code>Documentations/Internal/Disassembler.md</code></td><td><span class="tag tag-changed">修改</span></td><td>记下为什么用 <code>switch</code> 读元组、为什么拿不到地址</td><td>代码里看不出原因</td><td class="numeric">1</td></tr>
+      <tr><td><code>Documentations/Internal/CodeGeneration.md</code></td><td><span class="tag tag-changed">修改</span></td><td>注释归属的规则与 clang 的行为；删掉「没有 CI」</td><td>同上</td><td class="numeric">3、5</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="motivation">
+  <h2>动机</h2>
+  <p><strong>三个下游各自手写了同一套寄存器换算。</strong>都是从 <code>AArch64Reg</code> 求「几号寄存器、多宽、<code>w5</code> 属于哪个寄存器」：</p>
+  <ul>
+    <li>MachOSwiftSection：<code>CapstoneThunkDecoder.thunkRegister(from:)</code> 对 <code>rawValue</code> 做区间减法，另有 <code>isDoubleWordRegister(_:)</code>。</li>
+    <li>swift-disassembler：<code>ValueSourceTracking.swift</code> 的 <code>generalRegisterNumber(_:)</code>，同样的区间减法再写一遍。</li>
+    <li>swift-decompiler：<code>ARM64Register.canonicalName(of:)</code> 与 <code>defaultBitWidth(of:)</code> 把枚举 case 的名字转成字符串，按首字母和数字判断，每创建一个寄存器值就做两次反射加字符串处理。</li>
+  </ul>
+  <p>这些写法依赖原始值连续、case 名字的拼法这类本包没有承诺的细节，capstone 升级一变，三处会各自悄悄出错。</p>
+  <p><strong>读一个操作数会拷贝全部 16 个的空间。</strong><code>operand(at:)</code> 是给「只读一两个操作数」准备的入口，DocC 文章也说流式读取「不拷贝你没要的东西」。实际上它每次先把整个 C 数组（16 × 72 = 1152 字节）拷到栈上，再取其中 72 字节；<code>operands</code> 同样先整块拷贝。</p>
+  <p><strong>生成的枚举里大部分注释是噪音。</strong>23 个枚举文件共 23,199 行文档注释，其中 20,141 行（87%）是 <code>generated content &lt;…&gt; begin clang-format off</code> 这类标记；<code>Different system operands.</code> 这样的小节标题也重复挂在 25 个常量上。它们会出现在 Xcode 的快速帮助和 DocC 页面里。</p>
+  <p><strong>没有任何自动检查。</strong>仓库没有 CI。README 写着 <code>--check</code>「应该由 CI 运行」，实际全靠手动；所有架构能否编过、<code>AARCH64,SH</code> 组合的测试同样如此。</p>
+  <p><strong>一处死文件。</strong><code>Sources/Ccapstone/</code> 的两个文件是用系统库时代留下的，<code>Package.swift</code> 里没有对应的 target，<code>Ccapstone</code> 模块现在来自 capstone 包。</p>
+</section>
+
+<section id="proposal">
+  <h2>提议方案</h2>
+  <ol>
+    <li><strong>寄存器属性。</strong>给 <code>AArch64Reg</code> 加四个只读属性：通用寄存器编号、向量寄存器编号、位宽、完整寄存器。编号按寄存器类别分成两个属性，不属于该类就是 <code>nil</code>，<code>d7</code> 不会被当成 <code>x7</code>。规则：
+      <ul>
+        <li><code>sp</code>、<code>wsp</code>、<code>xzr</code>、<code>wzr</code> 没有通用寄存器编号：指令编码里它们共用 31，给出 31 分不清是哪一个。</li>
+        <li><code>z</code> 寄存器有向量编号，没有位宽：它和同号的 <code>q</code> 是同一个物理寄存器，但宽度由处理器决定。</li>
+        <li>完整寄存器把 <code>w</code> 归到 <code>x</code>、<code>wsp</code> 归到 <code>sp</code>、<code>wzr</code> 归到 <code>xzr</code>、<code>b</code> / <code>h</code> / <code>s</code> / <code>d</code> 归到 <code>q</code>，其余返回自己。</li>
+        <li>多寄存器组合（<code>x0X1</code>）、谓词、系统寄存器的编号与位宽都是 <code>nil</code>。</li>
+      </ul>
+    </li>
+    <li><strong>只读要的那个操作数。</strong>视图内部按下标取元组的一个元素，<code>operand(at:)</code> 与 <code>operands</code> 都改走这里。快照由 <code>operands</code> 构造，一并受益。</li>
+    <li><strong>注释必须紧挨着常量。</strong>生成器只保留两种注释：写在常量同一行后面的，以及结束于常量上一行的；同时丢掉 <code>generated content</code> 与 <code>clang-format</code> 标记行。架构表用同一条规则。重新生成全部枚举，只有注释变化。</li>
+    <li><strong>删除 <code>Sources/Ccapstone/</code>。</strong></li>
+    <li><strong>CI。</strong>推送或提 PR 到 <code>main</code>、<code>next</code> 时，在 Xcode 26.6 上并行跑五项：默认测试、<code>AARCH64,SH</code> 测试、全部架构编译、生成文件是否过期、示例工具的测试。</li>
+    <li><strong>发 7.1.0</strong>，并把 <code>main</code> 快进到 <code>next</code>。推送、打 tag 之前各自再确认。</li>
+  </ol>
+  <div class="callout callout-note">
+    <p class="callout-title">没问就定的假设</p>
+    <ul>
+      <li>寄存器属性手写，不交给生成器：分类规则头文件里没有。测试按头文件里的寄存器名逐个核对，capstone 升级后原始值不再连续时会失败。</li>
+      <li>CI 只用 Xcode 26.6，也就是最低支持的版本；Swift 6.4 由本机验证，等镜像提供 Xcode 27 再加。</li>
+    </ul>
+  </div>
+  <h3>非目标</h3>
+  <ul>
+    <li>会破坏现有写法的改动，见「后续项」：它们要三个下游一起改，留给 8.0。</li>
+    <li>不改三个下游：现有代码照常能编，换用新属性由各仓库自己安排。</li>
+    <li>不加谓词寄存器（<code>p</code>、<code>pn</code>）编号：没有下游需要。</li>
+    <li>不加常驻的基准测试 target：沿用 0003 的决定。</li>
+  </ul>
+</section>
+
+<section id="design">
+  <h2>详细设计</h2>
+  <details open>
+    <summary>寄存器属性</summary>
+    <div class="details-body">
+<pre><code><span class="token-keyword">extension</span> <span class="token-type">AArch64Reg</span> {
+    <span class="token-comment">/// The number of a general-purpose register: 5 for both `x5` and `w5`, 29 for</span>
+    <span class="token-comment">/// `fp` and 30 for `lr`.</span>
+    <span class="token-comment">///</span>
+    <span class="token-comment">/// `nil` for every other register. That includes the stack pointer and the zero</span>
+    <span class="token-comment">/// register, which instructions both encode as 31.</span>
+    <span class="token-keyword">public var</span> generalPurposeNumber: <span class="token-type">Int</span>? { <span class="token-keyword">get</span> }
+
+    <span class="token-comment">/// The number of a vector register: 7 for `b7`, `h7`, `s7`, `d7`, `q7` and `z7`,</span>
+    <span class="token-comment">/// which share one physical register.</span>
+    <span class="token-comment">///</span>
+    <span class="token-comment">/// `nil` for every other register.</span>
+    <span class="token-keyword">public var</span> vectorNumber: <span class="token-type">Int</span>? { <span class="token-keyword">get</span> }
+
+    <span class="token-comment">/// The width of the register in bits: 32 for `w5`, 64 for `x5` and `sp`, 128 for</span>
+    <span class="token-comment">/// `q7`.</span>
+    <span class="token-comment">///</span>
+    <span class="token-comment">/// `nil` when the register has no fixed width, as the scalable `z7` does not, or</span>
+    <span class="token-comment">/// is not a general-purpose, stack pointer, zero or floating-point register.</span>
+    <span class="token-keyword">public var</span> bitWidth: <span class="token-type">Int</span>? { <span class="token-keyword">get</span> }
+
+    <span class="token-comment">/// The register this one is the low part of: `x5` for `w5`, `sp` for `wsp`,</span>
+    <span class="token-comment">/// `xzr` for `wzr` and `q7` for `s7`. The register itself when it is not part of</span>
+    <span class="token-comment">/// a wider one of fixed width.</span>
+    <span class="token-keyword">public var</span> fullWidth: <span class="token-type">AArch64Reg</span> { <span class="token-keyword">get</span> }
+}</code></pre>
+      <p>调用点，取自 MachOSwiftSection 现有的 <code>thunkRegister(from:)</code>：</p>
+<pre><code><span class="token-keyword">switch</span> register.fullWidth {
+<span class="token-keyword">case</span> .sp: <span class="token-keyword">return</span> .stackPointer
+<span class="token-keyword">case</span> .xzr: <span class="token-keyword">return</span> .zeroRegister
+<span class="token-keyword">default</span>: <span class="token-keyword">return</span> register.generalPurposeNumber.map(<span class="token-type">ThunkRegister</span>.<span class="token-keyword">init</span>(number:))
+}</code></pre>
+      <p>四个属性共用一个私有方法 <code>offset(from:through:) -&gt; Int?</code>：原始值落在两个寄存器之间时返回与前者的差，否则 <code>nil</code>。</p>
+    </div>
+  </details>
+  <details>
+    <summary>读一个操作数</summary>
+    <div class="details-body">
+<pre><code><span class="token-comment">/// The C struct of the operand at `index`, which must be below `operandCount`.</span>
+<span class="token-comment">///</span>
+<span class="token-comment">/// A switch over the tuple elements, because subscripting the array goes through a</span>
+<span class="token-comment">/// copy of all sixteen, and Swift gives no address for a member of an anonymous union.</span>
+<span class="token-keyword">private func</span> capstoneOperand(at index: <span class="token-type">Int</span>) -&gt; <span class="token-type">cs_aarch64_op</span></code></pre>
+      <p>16 个分支各读 <code>details.pointee.aarch64.operands.&lt;index&gt;</code>，<code>default</code> 触发 <code>preconditionFailure</code>。<code>operandCount</code> 的上限仍按 C 数组的实际大小算；capstone 改小数组时编译失败，改大时由 <code>OperandReadingTests</code> 里「容量是 16」的断言报出来。</p>
+    </div>
+  </details>
+  <details>
+    <summary>注释归属</summary>
+    <div class="details-body">
+<pre><code><span class="token-comment">/// The comment that documents `constant`, or `nil` when it has none of its own.</span>
+<span class="token-comment">///</span>
+<span class="token-comment">/// libclang hands a comment to every constant after it, since only commas separate</span>
+<span class="token-comment">/// them. One counts as the constant's own when it starts on the constant's line or</span>
+<span class="token-comment">/// ends on the line above.</span>
+<span class="token-keyword">func</span> documentation(for constant: <span class="token-keyword">some</span> <span class="token-type">Cursor</span>, in headerLines: [<span class="token-type">Substring</span>]) -&gt; <span class="token-type">String</span>?</code></pre>
+      <p>位置用 <code>constant.range</code> 的起止行号，与 <code>rawComment</code> 的首行、末行比对头文件原文；通过后照旧优先取 <code>briefComment</code>。</p>
+    </div>
+  </details>
+  <details>
+    <summary>CI 工作流</summary>
+    <div class="details-body">
+<pre><code>name: CI
+
+on:
+  push:
+    branches: [main, next]
+  pull_request:
+    branches: [main, next]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tests
+            command: swift test
+          - name: Tests with SH compiled in
+            command: swift test --traits AARCH64,SH
+          - name: Every architecture compiles
+            command: swift build --enable-all-traits --build-tests
+          - name: Generated files are current
+            command: &gt;-
+              swift package resolve &amp;&amp;
+              swift run capstone-enums-generator
+              --include .build/checkouts/capstone/include/capstone
+              --output Sources/Capstone --check
+          - name: Example
+            command: swift test --package-path Examples/cstool
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26.6
+        run: sudo xcode-select --switch /Applications/Xcode_26.6.app
+      - run: swift --version
+      - run: ${{ matrix.command }}</code></pre>
+      <p><code>Package.resolved</code> 不进 git，所以 CI 总用满足 <code>from:</code> 的最新 capstone：fork 发了新版而枚举没重新生成时，第四项会报红。</p>
+    </div>
+  </details>
+</section>
+
+<section id="research">
+  <h2>调研</h2>
+  <ul>
+    <li><strong>寄存器枚举的构成</strong>（<code>AArch64Reg</code>，704 个 case，含 <code>invalid</code> 与 <code>ending</code>）：<code>x0</code>–<code>x28</code>、<code>w0</code>–<code>w30</code>、<code>b</code> / <code>h</code> / <code>s</code> / <code>d</code> / <code>q</code> / <code>z</code> 的 0–31 各自是一段连续的原始值。<code>x29</code>、<code>x30</code> 是 <code>fp</code>、<code>lr</code> 的别名，<code>ip0</code>、<code>ip1</code> 是 <code>x16</code>、<code>x17</code> 的别名。capstone 没有单独的 <code>v</code> 寄存器，用 <code>q</code> 加操作数的 <code>isVectorRegister</code> 表示。</li>
+    <li><strong>整块拷贝</strong>：release 产物里 <code>operand(at:)</code> 有一次长度为 <code>0x480</code>（1152）的内存拷贝，之后才按下标取 72 字节。</li>
+    <li><strong>拿不到 union 成员的地址</strong>：<code>cs_detail</code> 里的 <code>aarch64</code> 在匿名 union 中，Swift 把它导入成计算属性，<code>MemoryLayout&lt;cs_detail&gt;.offset(of: \.aarch64)</code> 返回 <code>nil</code>，不能靠它算出数组地址。</li>
+    <li><strong>小实验：怎么只读一个操作数，值不值得</strong>。做法：release 下解 10 万条混合指令，各写法交替跑 21 轮取中位数，跑两次。结论：对元组按下标 <code>switch</code> 的纯 Swift 写法与加一个 C 辅助函数一样快，读全部操作数的额外开销从约 150 ns 降到约 60 ns，<code>operand(at:)</code> 的从约 36 ns 降到测不出，所以不加 C target；三种写法读出的操作数一致。分支 <code>spike/api-polish-7-1-operand-copy</code>（本地，未推送）。</li>
+  </ul>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>每条指令（中位数，第一次 / 第二次）</th><th>现在</th><th><code>switch</code></th><th>C 辅助函数</th></tr></thead>
+    <tbody>
+      <tr><td>只解码，不读操作数</td><td class="numeric">823 / 804 ns</td><td class="numeric">—</td><td class="numeric">—</td></tr>
+      <tr><td>读 <code>operands</code></td><td class="numeric">976 / 954 ns</td><td class="numeric">876 / 863 ns</td><td class="numeric">872 / 864 ns</td></tr>
+      <tr><td>逐个 <code>operand(at:)</code></td><td class="numeric">859 / 840 ns</td><td class="numeric">832 / 807 ns</td><td class="numeric">821 / 807 ns</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>注释为什么重复</strong>：生成器用 <code>-fparse-all-comments</code> 让 libclang 收普通注释。clang 找一个声明前面的注释时，只在中间遇到 <code>;</code>、<code>{</code>、<code>}</code>、<code>#</code>、<code>@</code> 才停（<code>clang/lib/AST/ASTContext.cpp:313</code>），枚举常量之间只隔逗号，所以一段注释会挂到它后面的每一个常量上，直到出现下一段注释。</li>
+    <li><strong>CI 环境</strong>：仓库是公开的，Actions 已启用、还没有工作流。GitHub 的 <code>macos-26</code> 镜像（2026-12-15 版）默认 Xcode 26.6，没有 Xcode 27。capstone 与 swift-clang 两个依赖都是公开仓库。</li>
+    <li><strong>分支现状</strong>：<code>main</code> 是 <code>next</code> 的祖先，落后 33 个提交，7.0.0 不在其中；7.0.0 之后 <code>next</code> 上有 9 个提交没发版，包括别名常量（<code>AArch64Reg.x29</code> 等）从 <code>Int</code> 改为枚举类型的修复。</li>
+  </ul>
+</section>
+
+<section id="impact">
+  <h2>影响</h2>
+  <p><strong>源码兼容性</strong>：纯新增。随这一版发出的 0004 里有一处类型变化：别名常量（<code>AArch64Reg.x29</code> 等）由 <code>Int</code> 改为所属枚举，当时已按缺陷修复处理。</p>
+  <p><strong>下游影响</strong>：MachOSwiftSection、swift-decompiler、swift-disassembler 不用改代码，更新依赖即可。三处手写换算可以各自换成新属性；swift-decompiler 的寄存器身份用 <code>fullWidth</code> 就能表达，不必再处理字符串。</p>
+  <p><strong>文档与示例</strong>：Release note 写两句：<code>AArch64Reg</code> 能给出编号、位宽与完整寄存器；<code>x29</code>、<code>x30</code> 等别名现在是寄存器，不再是整数。</p>
+</section>
+
+<section id="steps">
+  <h2>落地步骤</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>步骤</th><th>依赖</th><th>行为</th><th>验收</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. 只读要的那个操作数</strong></td><td>无</td><td>每个下标读到自己位置上的操作数，16 个位置都对；<code>operands</code> 与逐个 <code>operand(at:)</code> 的结果一致；下标越界仍然 trap；数据条目仍然没有操作数</td><td><code>swift test --filter "OperandReadingTests|AArch64Tests|SnapshotTests"</code> 退出码 0；对 release 产物 <code>AArch64+InstructionView.o</code> 跑 <code>otool -tV</code>，<code>operand(at:)</code> 里不再有长度 <code>0x480</code> 的拷贝；实验分支的基准程序接到新代码上重跑，读 <code>operands</code> 的中位数不高于 900 ns（同一台机器）</td></tr>
+      <tr><td><strong>2. 寄存器属性</strong></td><td>无</td><td><code>x5</code> 与 <code>w5</code> 都是 5 号；<code>fp</code> 是 29、<code>lr</code> 是 30；<code>sp</code> 与零寄存器没有编号；<code>d7</code> 只有向量编号；<code>z7</code> 有编号没有位宽；<code>w5</code> 的完整寄存器是 <code>x5</code>、<code>s7</code> 的是 <code>q7</code>；<code>x0X1</code>、<code>p0</code>、<code>nzcv</code> 都没有编号与位宽</td><td><code>swift test --filter AArch64RegisterTests</code> 退出码 0，用例遍历全部 704 个原始值</td></tr>
+      <tr><td><strong>3. 注释归属</strong></td><td>无</td><td>同行注释归本常量；上一行的注释只归紧跟的那个常量；隔了空行的不算；标记行一律不要</td><td>新用例先在旧代码上失败、再通过；<code>capstone-enums-generator … --check</code> 退出码 0；<code>grep -E 'clang-format|generated content' Sources/Capstone/*Enums.swift</code> 无输出；重新生成的差异里除 <code>///</code> 行外没有别的改动</td></tr>
+      <tr><td><strong>4. 删除 <code>Sources/Ccapstone/</code></strong></td><td>无</td><td>构建与测试不受影响</td><td><code>swift build --enable-all-traits --build-tests</code> 退出码 0</td></tr>
+      <tr><td><strong>5. CI</strong></td><td>步骤 3（否则「生成文件是否过期」一上来就报红）</td><td>五项并行，一项失败不影响其余；任何一项非零退出就报红</td><td>五条命令先在本机用 Xcode 26.6 各跑一遍，退出码都是 0；推送 <code>next</code> 后 <code>gh run watch</code> 五项全绿</td></tr>
+      <tr><td><strong>C1. 检查点：整包可发版</strong></td><td>步骤 1–5</td><td>—</td><td>Xcode 27.2 与 26.6 各跑默认测试、<code>AARCH64,SH</code> 测试、全 trait 编译，退出码都是 0；27.2 下项目源码零警告；<code>CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests</code> 退出码 0，地址操作数差异为 0</td></tr>
+      <tr><td><strong>6. 发 7.1.0</strong>（不改代码）</td><td>C1；推送、快进 <code>main</code>、打 tag 前各自由用户确认</td><td><code>main</code> 与 <code>next</code> 指向同一提交；7.1.0 能被 <code>from: "7.0.0"</code> 的下游解析到</td><td><code>git rev-parse origin/main origin/next</code> 两行相同；<code>gh release view 7.1.0</code> 或 tag 存在；swift-disassembler 用 7.1.0 编译，退出码 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="results">
+  <h2>实测结果</h2>
+  <p>实现后填写。</p>
+</section>
+
+<section id="follow-ups">
+  <h2>后续项</h2>
+  <p>以下都会破坏现有写法，要三个下游一起改，留给 8.0，另写提案：</p>
+  <ul>
+    <li>操作数的值改成带值的枚举，一个 <code>switch</code> 就能取值，取代现在的类型擦除属性 <code>value</code>。</li>
+    <li><code>AArch64.Operand</code> 与 <code>AArch64.Instruction</code> 支持 <code>==</code>，要先把操作数里的 C 结构体换成 Swift 值；DocC 文章里「可以比较」的说法届时才成立。</li>
+    <li><code>Memory.base</code>、<code>MatrixOperand.sliceRegister</code> 等在没有寄存器时返回 <code>nil</code>，不再给 <code>.invalid</code>。swift-decompiler 的 <code>ARM64CapstoneLifter</code> 没有判断它，<code>ldr x0, &lt;label&gt;</code> 可能被当成读了一个真寄存器（只看了代码，未实跑）。</li>
+    <li>移位量区分数字与寄存器：按寄存器移位时，现在的 <code>shift.value</code> 里是寄存器的原始值。</li>
+    <li>删掉枚举里的 <code>ending</code>：它是 C 头文件的结尾标记，不是真实取值。</li>
+  </ul>
+</section>
+
+<section id="log">
+  <h2>决策日志</h2>
+  <details>
+    <summary>9 条，最近一条：Draft → Accepted</summary>
+    <div class="details-body">
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>日期</th><th>变更</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="numeric">2026-12-22</td><td>Created as Draft</td><td>审查 7.0.0 之后还能优化与更符合 Swift 习惯的地方；语言特性一侧没有剩余，可改的在 API 形状与工程上</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>先做不破坏的一批发 7.1，破坏性的留给 8.0</td><td>用户选定：下游不用改，还能带出没发版的修复</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>可选工序：用了小实验、带验收，没用独立方案对比</td><td>用户选定</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>寄存器用几个独立属性，不用带值的枚举</td><td>用户选定：以后加属性不影响调用方；枚举加一类就会让下游的 <code>switch</code> 编不过</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>读操作数用纯 Swift 的 <code>switch</code>，不加 C 辅助 target</td><td>小实验里两者一样快，少一个 target</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>注释按「紧挨着常量」判断，不列标记文字的黑名单</td><td>重复挂接是 clang 的规则造成的，黑名单去不掉重复的小节标题</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>发版时把 <code>main</code> 快进到 <code>next</code></td><td>用户选定：GitHub 首页现在显示的还是 7.0.0 之前的内容</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>不建与项目同名的常驻 worktree</td><td>用户选定：<code>next</code> 已检出在仓库根目录</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>Draft → Accepted</td><td>用户批准，开始实现；各步在当前会话里做，不交给 subagent</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+</div>
+</body>
+</html>
