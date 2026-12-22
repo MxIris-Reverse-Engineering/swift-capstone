@@ -565,7 +565,7 @@ jobs:
 
 <section id="follow-ups">
   <h2>后续项</h2>
-  <p>发 7.1.0（落地步骤 6）：代码先落到 <code>next</code>，把 <code>main</code> 快进过来和打 tag 由用户另行决定。</p>
+  <p>把 <code>main</code> 快进到 <code>next</code>（落地步骤 6 剩下的一半），由用户另行决定。</p>
   <p>以下都会破坏现有写法，要三个下游一起改，留给 8.0，另写提案：</p>
   <ul>
     <li>操作数的值改成带值的枚举，一个 <code>switch</code> 就能取值，取代现在的类型擦除属性 <code>value</code>。</li>
@@ -579,7 +579,7 @@ jobs:
 <section id="log">
   <h2>决策日志</h2>
   <details>
-    <summary>15 条，最近一条：In Progress → Implemented，编号 0005</summary>
+    <summary>16 条，最近一条：发 7.1.0，与 capstone 6.0.102 配套</summary>
     <div class="details-body">
       <div class="table-wrap">
       <table>
@@ -600,6 +600,7 @@ jobs:
           <tr><td class="numeric">2026-12-22</td><td>推送的 CI 改在 MacBook 自建 runner 上跑，PR 仍用 GitHub 的机器</td><td>用户选定：GitHub 的 <code>macos-26</code> 六轮重跑、近两小时仍有两项没分到机器；RuntimeViewer 已有同样做法</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>五项检查合成一个任务依次跑；所有外部 PR 的 CI 先经批准</td><td>用户选定：每个任务都要向 GitHub 领一次，网络卡住就被取消，合成一个只领一次，还能共用编译结果；仓库公开又挂着自己的机器，PR 能改工作流文件</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>In Progress → Implemented，编号 0005</td><td>用户看过后收尾；各共享分支上的最大编号是 0004，加一</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>发 7.1.0，与 capstone 6.0.102 配套</td><td>用户批准发版。capstone 6.0.102 新增 <code>tchangeb</code>、<code>tchangef</code>、<code>tenter</code>、<code>texit</code>，后面的指令编号随之顺移，7.0.0 不能配它用，所以两个版本紧挨着发，README 的对应表写明</td></tr>
         </tbody>
       </table>
       </div>
