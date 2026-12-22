@@ -193,7 +193,11 @@ let package = Package(
 
         .testTarget(
             name: "CapstoneTests",
-            dependencies: ["Capstone"],
+            dependencies: [
+                "Capstone",
+                // For the tests that hand the view a C struct no instruction decodes to.
+                .product(name: "Ccapstone", package: "capstone"),
+            ],
             swiftSettings: architectures.map {
                 .define($0.define, .when(traits: [$0.trait]))
             },

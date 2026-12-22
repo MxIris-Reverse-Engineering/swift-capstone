@@ -60,6 +60,19 @@ capstone 的 skipdata 路径不碰详情缓冲，数据条目的缓冲里是什�
 每条指令做快照时都会调它，所以缓冲用 `withUnsafeTemporaryAllocation` 放在栈上，不再每次在堆上建两个数组。
 代价是 Swift 6.3 下多两条下一节所说的判定不一致警告。
 
+### 读操作数用 `switch` 选元组的元素
+
+capstone 的操作数是一个 16 项的 C 数组，Swift 导入成元组。`InstructionView` 用一个 16 分支的 `switch` 取其中一项，
+看上去笨，却是目前唯一不整块拷贝的纯 Swift 写法：
+
+- **`withUnsafeBytes(of:)` 再按下标读，会先拷贝整个数组。** 7.0.0 就是这样，每读一个操作数先拷 1152 字节到栈上。
+- **拿不到数组的地址。** `aarch64` 是 `cs_detail` 里匿名 union 的成员，Swift 把它导入成计算属性，
+  `MemoryLayout<cs_detail>.offset(of: \.aarch64)` 返回 `nil`。
+- **加一个 C 辅助函数返回地址也行，但不更快**，还要多一个 target，所以没采用。
+
+capstone 改小数组时 `switch` 编译失败，改大时 `OperandReadingTests` 里 `NUM_AARCH64_OPS == 16` 的断言失败，要补上
+新的分支。真实指令用不到全部 16 个位置，所以这组测试手工填 `cs_detail`，逐个核对下标。
+
 ### 严格内存安全：`@safe` 的三个类型与 `unsafe` 的边界
 
 `Disassembler`、`InstructionView` 与内部的 `DecodingState` 存着指针，标 `@safe`：句柄与缓冲不出引擎，视图
@@ -113,7 +126,7 @@ Sources/Capstone/Utils.swift                   # 枚举转换，读 C 定长数�
 
 ## 验证
 
-- `Tests/CapstoneTests`：`DisassemblerTests`（流式、limit、空输入、闭包抛错、多引擎、嵌套、存进类属性）、
+- `Tests/CapstoneTests`：`OperandReadingTests`（操作数的 16 个位置）、`DisassemblerTests`（流式、limit、空输入、闭包抛错、多引擎、嵌套、存进类属性）、
   `DisassemblerOptionsTests`（各选项与 skipdata）、`AArch64Tests`、`InstructionInformationTests`、
   `SnapshotTests`、`SendableTests`（编译期）、`ArchitectureTests`。嵌套缓冲的用例在去掉保护时确认过会失败；
   非法标记的用例在 capstone 6.0.100 上失败、6.0.101 上通过。

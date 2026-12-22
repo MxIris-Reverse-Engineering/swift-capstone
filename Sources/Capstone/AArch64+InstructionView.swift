@@ -17,13 +17,7 @@ extension InstructionView where Architecture == AArch64 {
     public func operand(at index: Int) -> AArch64.Operand {
         let operandCount = operandCount
         precondition(index >= 0 && index < operandCount, "operand index \(index) is outside 0 ..< \(operandCount)")
-        let operands = unsafe details!.pointee.aarch64.operands
-        return withUnsafeBytes(of: operands) { bytes in
-            AArch64.Operand(capstoneOperand: unsafe bytes.load(
-                fromByteOffset: index * MemoryLayout<cs_aarch64_op>.stride,
-                as: cs_aarch64_op.self
-            ))
-        }
+        return AArch64.Operand(capstoneOperand: capstoneOperand(at: index))
     }
 
     /// The operands, in printed order; empty for data entries.
@@ -31,11 +25,41 @@ extension InstructionView where Architecture == AArch64 {
     /// An alias has its own operands, `mov x0, x1` two of them, unless the engine
     /// was created with `details: .realInstruction`.
     public var operands: [AArch64.Operand] {
-        guard let aarch64 = unsafe details?.pointee.aarch64 else {
-            return []
+        (0 ..< operandCount).map { index in
+            AArch64.Operand(capstoneOperand: capstoneOperand(at: index))
         }
-        return elements(of: aarch64.operands, count: Int(aarch64.op_count), as: cs_aarch64_op.self)
-            .map(AArch64.Operand.init(capstoneOperand:))
+    }
+
+    /// capstone's struct for the operand at `index`, which must be less than
+    /// `operandCount`.
+    ///
+    /// A switch over the array's elements, which Swift imports as a tuple: indexing
+    /// the array as a whole copies all sixteen first, 1152 bytes, and there is no
+    /// pointing into it, since `aarch64` is a member of an anonymous union and those
+    /// are imported as computed properties.
+    private func capstoneOperand(at index: Int) -> cs_aarch64_op {
+        guard let details = unsafe details else {
+            preconditionFailure("a data entry has no operands")
+        }
+        return switch index {
+        case 0: unsafe details.pointee.aarch64.operands.0
+        case 1: unsafe details.pointee.aarch64.operands.1
+        case 2: unsafe details.pointee.aarch64.operands.2
+        case 3: unsafe details.pointee.aarch64.operands.3
+        case 4: unsafe details.pointee.aarch64.operands.4
+        case 5: unsafe details.pointee.aarch64.operands.5
+        case 6: unsafe details.pointee.aarch64.operands.6
+        case 7: unsafe details.pointee.aarch64.operands.7
+        case 8: unsafe details.pointee.aarch64.operands.8
+        case 9: unsafe details.pointee.aarch64.operands.9
+        case 10: unsafe details.pointee.aarch64.operands.10
+        case 11: unsafe details.pointee.aarch64.operands.11
+        case 12: unsafe details.pointee.aarch64.operands.12
+        case 13: unsafe details.pointee.aarch64.operands.13
+        case 14: unsafe details.pointee.aarch64.operands.14
+        case 15: unsafe details.pointee.aarch64.operands.15
+        default: preconditionFailure("capstone's operand array has no slot \(index)")
+        }
     }
 
     /// The groups the instruction belongs to, such as `.jump` for branches.
