@@ -36,9 +36,9 @@
 
 ## Continuous Integration
 - `.github/workflows/ci.yml` runs on Xcode 26.6 for pushes and pull requests to `main` and `next`: the tests, the tests with `AARCH64,SH`, the all-traits build, the generator's `--check`, and the example's tests.
-- Pushes run on a self-hosted runner, the maintainer's MacBook Pro (`~/actions-runner-swift-capstone`, label `capstone-ci`, a launchd agent; `./svc.sh status` there), one job at a time, and queue while it sleeps. Pull requests run on GitHub's machines: never give `pull_request` the self-hosted label, the repository is public.
+- Pushes run on a self-hosted runner, the maintainer's MacBook Pro (`~/actions-runner-swift-capstone`, label `capstone-ci`, a launchd agent; `./svc.sh status` there), and queue while it sleeps. Pull requests run on GitHub's machines: never give `pull_request` the self-hosted label, the repository is public. For the same reason its settings hold every outside contributor's workflow runs for approval; keep that.
 - It covers neither Swift 6.4 nor the whole-image comparison with `otool -tV`; run those locally before a release.
-- A red "Generated files are current" job means capstone's headers moved on: regenerate and commit the result.
+- A red "Generated files are current" step means capstone's headers moved on: regenerate and commit the result.
 
 ## Commit & Pull Request Guidelines
 - Commit messages are concise and imperative (e.g., “Fix Arm64 const”, “Add RISCV”); group related changes per commit.

@@ -10,20 +10,22 @@ on:
 permissions:
   contents: read
 
-# One machine runs every push, one job at a time, so a newer push replaces an older one.
+# One machine runs every push, so a newer push replaces an older one.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # One job rather than one per check: each job has to be assigned to a runner, which is what
+  # goes wrong here, and the checks share what they build.
   check:
-    name: ${{ matrix.name }}
+    name: Check
     # Pushes run on a self-hosted runner, the maintainer's MacBook Pro, registered to this
     # repository with the label capstone-ci: on 2026-12-22 GitHub's macos-26 image left two of
-    # these five jobs unassigned through six attempts. They queue while the MacBook is asleep.
+    # five jobs unassigned through six attempts. A job queues while the MacBook is asleep.
     # Pull requests stay on GitHub's machines, since anyone can open one with code of their own.
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26' || 'capstone-ci' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # The oldest Xcode the package supports, chosen without xcode-select: that needs sudo, and
       # would change the MacBook's own selection.
@@ -33,31 +35,32 @@ jobs:
       GIT_CONFIG_NOSYSTEM: '1'
       GIT_CONFIG_GLOBAL: /dev/null
       GIT_TERMINAL_PROMPT: '0'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Tests
-            command: swift test
-          # The only configuration with an architecture compiled in that has no
-          # Swift wrapper.
-          - name: Tests with SH compiled in
-            command: swift test --traits AARCH64,SH
-          - name: Every architecture compiles
-            command: swift build --enable-all-traits --build-tests
-          # Package.resolved is not checked in, so this resolves the newest capstone
-          # the manifest allows, and fails when its headers have moved on.
-          - name: Generated files are current
-            command: >-
-              swift package resolve &&
-              swift run capstone-enums-generator
-              --include .build/checkouts/capstone/include/capstone
-              --output Sources/Capstone --check
-          - name: Example
-            command: swift test --package-path Examples/cstool
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: swift --version
-      - run: ${{ matrix.command }}
+
+      # Each check runs whether or not the ones before it passed.
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: swift test
+      # The only configuration with an architecture compiled in that has no Swift wrapper.
+      - name: Tests with SH compiled in
+        if: ${{ !cancelled() }}
+        run: swift test --traits AARCH64,SH
+      - name: Every architecture compiles
+        if: ${{ !cancelled() }}
+        run: swift build --enable-all-traits --build-tests
+      # Package.resolved is not checked in, so this checks against the newest capstone the
+      # manifest allows, and fails when its headers have moved on.
+      - name: Generated files are current
+        if: ${{ !cancelled() }}
+        run: |
+          swift package resolve
+          swift run capstone-enums-generator \
+            --include .build/checkouts/capstone/include/capstone \
+            --output Sources/Capstone --check
+      - name: Example
+        if: ${{ !cancelled() }}
+        run: swift test --package-path Examples/cstool

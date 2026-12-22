@@ -85,8 +85,8 @@
    `generated content` 与 `clang-format` 标记行。架构表用同一条规则。重新生成全部枚举，只有注释变化。
 4. **删除 `Sources/Ccapstone/`。**
 5. **CI。** 推送或提 PR 到 `main`、`next` 时，在 Xcode 26.6 上跑五项：默认测试、`AARCH64,SH` 测试、全部架构编译、
-   生成文件是否过期、示例工具的测试。推送在维护者 MacBook 的自建 runner 上逐项跑，PR 在 GitHub 的机器上跑：仓库是公开的，
-   谁都能提 PR，外人的代码不进自己的机器。
+   生成文件是否过期、示例工具的测试。五项是同一个任务里的五步，前面失败后面照跑。推送在维护者 MacBook 的自建 runner
+   上跑，PR 在 GitHub 的机器上跑：仓库是公开的，谁都能提 PR，外人的代码不进自己的机器；外部贡献者的 PR 还要先经批准才跑。
 6. **发 7.1.0**，并把 `main` 快进到 `next`。推送、打 tag 之前各自再确认。
 
 **没问就定的假设**：
@@ -249,20 +249,22 @@ on:
 permissions:
   contents: read
 
-# One machine runs every push, one job at a time, so a newer push replaces an older one.
+# One machine runs every push, so a newer push replaces an older one.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # One job rather than one per check: each job has to be assigned to a runner, which is what
+  # goes wrong here, and the checks share what they build.
   check:
-    name: ${{ matrix.name }}
+    name: Check
     # Pushes run on a self-hosted runner, the maintainer's MacBook Pro, registered to this
     # repository with the label capstone-ci: on 2026-12-22 GitHub's macos-26 image left two of
-    # these five jobs unassigned through six attempts. They queue while the MacBook is asleep.
+    # five jobs unassigned through six attempts. A job queues while the MacBook is asleep.
     # Pull requests stay on GitHub's machines, since anyone can open one with code of their own.
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26' || 'capstone-ci' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # The oldest Xcode the package supports, chosen without xcode-select: that needs sudo, and
       # would change the MacBook's own selection.
@@ -272,34 +274,35 @@ jobs:
       GIT_CONFIG_NOSYSTEM: '1'
       GIT_CONFIG_GLOBAL: /dev/null
       GIT_TERMINAL_PROMPT: '0'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Tests
-            command: swift test
-          # The only configuration with an architecture compiled in that has no
-          # Swift wrapper.
-          - name: Tests with SH compiled in
-            command: swift test --traits AARCH64,SH
-          - name: Every architecture compiles
-            command: swift build --enable-all-traits --build-tests
-          # Package.resolved is not checked in, so this resolves the newest capstone
-          # the manifest allows, and fails when its headers have moved on.
-          - name: Generated files are current
-            command: >-
-              swift package resolve &&
-              swift run capstone-enums-generator
-              --include .build/checkouts/capstone/include/capstone
-              --output Sources/Capstone --check
-          - name: Example
-            command: swift test --package-path Examples/cstool
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: swift --version
-      - run: ${{ matrix.command }}
+
+      # Each check runs whether or not the ones before it passed.
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: swift test
+      # The only configuration with an architecture compiled in that has no Swift wrapper.
+      - name: Tests with SH compiled in
+        if: ${{ !cancelled() }}
+        run: swift test --traits AARCH64,SH
+      - name: Every architecture compiles
+        if: ${{ !cancelled() }}
+        run: swift build --enable-all-traits --build-tests
+      # Package.resolved is not checked in, so this checks against the newest capstone the
+      # manifest allows, and fails when its headers have moved on.
+      - name: Generated files are current
+        if: ${{ !cancelled() }}
+        run: |
+          swift package resolve
+          swift run capstone-enums-generator \
+            --include .build/checkouts/capstone/include/capstone \
+            --output Sources/Capstone --check
+      - name: Example
+        if: ${{ !cancelled() }}
+        run: swift test --package-path Examples/cstool
 ```
 
 `Package.resolved` 不进 git，所以 CI 总用满足 `from:` 的最新 capstone：fork 发了新版而枚举没重新生成时，第四项会报红。
@@ -421,4 +424,5 @@ CI：推送 `next` 触发的五项在 MacBook 的 runner 上全部通过。「�
 | 2026-12-22 | Draft → Accepted | 用户批准，开始实现；各步在当前会话里做，不交给 subagent |
 | 2026-12-22 | 实现完成，待用户看过后收尾 | 步骤 1–5 与检查点完成；步骤 6 发版另行确认。文档判断：两份实现说明、README、AGENTS.md、DocC 首页已同批更新，不另写使用指南，没有新术语 |
 | 2026-12-22 | 推送的 CI 改在 MacBook 自建 runner 上跑，PR 仍用 GitHub 的机器 | 用户选定：GitHub 的 `macos-26` 六轮重跑、近两小时仍有两项没分到机器；RuntimeViewer 已有同样做法 |
+| 2026-12-22 | 五项检查合成一个任务依次跑；所有外部 PR 的 CI 先经批准 | 用户选定：每个任务都要向 GitHub 领一次，网络卡住就被取消，合成一个只领一次，还能共用编译结果；仓库公开又挂着自己的机器，PR 能改工作流文件 |
 | 2026-12-22 | In Progress → Implemented，编号 0005 | 用户看过后收尾；各共享分支上的最大编号是 0004，加一 |
