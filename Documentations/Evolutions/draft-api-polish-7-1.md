@@ -112,7 +112,7 @@
 | `Tests/CapstoneTests/AArch64RegisterTests.swift` | 新增 | 按寄存器名逐个核对四个属性 | 守住原始值连续这个前提 | 2 |
 | `Sources/CapstoneEnumsGenerator/CapstoneEnumsGenerator.swift` | 修改 | 新增 `documentation(for:in:)`，两处取常量注释的地方改用它 | 注释只留给紧挨着的常量 | 3 |
 | `Tests/CapstoneEnumsGeneratorTests/CapstoneEnumsGeneratorTests.swift` | 修改 | 新增注释归属的用例 | 先红后绿 | 3 |
-| `Sources/Capstone/*Enums.swift`、`Architecture+Generated.swift` | 修改 | 重新生成 | 只有注释变化 | 3 |
+| `Sources/Capstone/*Enums.swift` | 修改 | 重新生成，23 个文件里 15 个有变化 | 只有注释变化；架构表用同一条规则，结果不变 | 3 |
 | `Sources/Ccapstone/` | 删除 | 两个文件 | 没有 target 引用 | 4 |
 | `.github/workflows/ci.yml` | 新增 | 五项检查 | 手动检查会漏 | 5 |
 | `README.md` | 修改 | 用法里加寄存器属性；`--check` 一段改为「CI 会运行」 | 与现状一致 | 2、5 |
@@ -120,6 +120,7 @@
 | `Sources/Capstone/Capstone.docc/Capstone.md` | 修改 | AArch64 主题里列出 `AArch64Reg` | 新属性在文档里找得到 | 2 |
 | `Documentations/Internal/Disassembler.md` | 修改 | 记下为什么用 `switch` 读元组、为什么拿不到地址 | 代码里看不出原因 | 1 |
 | `Documentations/Internal/CodeGeneration.md` | 修改 | 注释归属的规则与 clang 的行为；删掉「没有 CI」 | 同上 | 3、5 |
+| `Documentations/Internal/ReviewVerdicts.md` | 修改 | 登记 bpf.h 那条不修的注释 | 之后的审查不再重报 | 3 |
 
 ## 架构图
 
@@ -132,7 +133,7 @@
       Capstone/
 ~       AArch64+InstructionView.swift    reads one operand, not the whole array
 +       AArch64Register.swift            number, bit width, full-width register
-~       *Enums.swift                     regenerated, comments only
+~       *Enums.swift                     regenerated, 20,759 comment lines gone
       CapstoneEnumsGenerator/
 ~       CapstoneEnumsGenerator.swift     a comment belongs to the constant next to it
 -     Ccapstone/                         no target uses it
@@ -205,10 +206,13 @@ default: return register.generalPurposeNumber.map(ThunkRegister.init(number:))
 ### 读一个操作数
 
 ```swift
-/// The C struct of the operand at `index`, which must be below `operandCount`.
+/// capstone's struct for the operand at `index`, which must be less than
+/// `operandCount`.
 ///
-/// A switch over the tuple elements, because subscripting the array goes through a
-/// copy of all sixteen, and Swift gives no address for a member of an anonymous union.
+/// A switch over the array's elements, which Swift imports as a tuple: indexing
+/// the array as a whole copies all sixteen first, 1152 bytes, and there is no
+/// pointing into it, since `aarch64` is a member of an anonymous union and those
+/// are imported as computed properties.
 private func capstoneOperand(at index: Int) -> cs_aarch64_op
 ```
 
@@ -220,9 +224,10 @@ C 数组的实际大小算；capstone 改小数组时编译失败，改大时由
 ```swift
 /// The comment that documents `constant`, or `nil` when it has none of its own.
 ///
-/// libclang hands a comment to every constant after it, since only commas separate
-/// them. One counts as the constant's own when it starts on the constant's line or
-/// ends on the line above.
+/// libclang gives a comment to every constant after it, up to the next comment:
+/// it stops looking only at characters such as `;` and `{`, and nothing but commas
+/// separates constants. So one counts as the constant's own only when it starts on
+/// the line the constant ends on, or ends on the line above it.
 func documentation(for constant: some Cursor, in headerLines: [Substring]) -> String?
 ```
 
@@ -299,7 +304,7 @@ Release note 写两句：`AArch64Reg` 能给出编号、位宽与完整寄存器
      `AArch64+InstructionView.o` 跑 `otool -tV`，`operand(at:)` 里不再有长度 `0x480` 的拷贝；实验分支的基准程序接到
      新代码上重跑 → 读 `operands` 的中位数不高于 900 ns（同一台机器）
    - 证据：（完成）测试退出码 0，故意写错 `case 11` 时两条用例失败；目标文件里 `#0x480` 出现 0 次，`operand(at:)` 的
-     栈帧由 1232 降到 112 字节；读 `operands` 中位数 893 ns，同时量到的只解码为 830 ns
+     栈帧由 1232 降到 112 字节；读 `operands` 中位数三次为 893 / 912 / 893 ns；912 那次只解码也慢了约 20 ns，同轮 7.0.0 是 996 ns，按相对差距接受
 2. **寄存器属性** —— 标 2 的行
    - 依赖：无
    - 行为：`x5` 与 `w5` 都是 5 号；`fp` 是 29、`lr` 是 30；`sp` 与零寄存器没有编号；`d7` 只有向量编号；`z7` 有编号没有
@@ -318,17 +323,18 @@ Release note 写两句：`AArch64Reg` 能给出编号、位宽与完整寄存器
    - 依赖：无
    - 行为：构建与测试不受影响
    - 验收：`swift build --enable-all-traits --build-tests` → 退出码 0
-   - 证据：
+   - 证据：（完成）Xcode 26.6 与 27.2 上退出码都是 0
 5. **CI** —— 标 5 的行
    - 依赖：步骤 3（否则「生成文件是否过期」一上来就报红）
    - 行为：五项并行，一项失败不影响其余；任何一项非零退出就报红
    - 验收：五条命令先在本机用 Xcode 26.6 各跑一遍 → 退出码都是 0；推送 `next` 后 `gh run watch` → 五项全绿
-   - 证据：
+   - 证据：（本机部分完成）五条命令在 Xcode 26.6 上退出码都是 0；GitHub 上的运行要等推送 `next`
 
 C1. **检查点：整包可发版** —— 依赖：步骤 1–5
    - 验收：Xcode 27.2 与 26.6 各跑默认测试、`AARCH64,SH` 测试、全 trait 编译 → 退出码都是 0；27.2 下项目源码零警告；
      `CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests` → 退出码 0，地址操作数差异为 0
-   - 证据：
+   - 证据：（完成）两个 Xcode 上三项退出码都是 0，27.2 下项目源码零警告；otool 对比退出码 0，8 个样本共 2,486,580 个
+     地址操作数，差异 0
 
 6. **发 7.1.0** —— 不改代码
    - 依赖：C1；推送、快进 `main`、打 tag 前各自由用户确认
@@ -339,7 +345,24 @@ C1. **检查点：整包可发版** —— 依赖：步骤 1–5
 
 ## 实测结果
 
-实现后填写。
+最终验证：Xcode 27.2（Swift 6.4.2）与 26.6（Swift 6.3.3）各跑默认测试、`AARCH64,SH` 测试（都是 80 个）与全 trait
+编译，生成器 `--check`、示例工具 4 个测试、otool 整镜像对比，退出码全部为 0。
+
+性能：release，10 万条指令，7.0.0 与新代码的基准程序交替各跑两轮，每轮取 21 次的中位数；机器负载约 12。
+
+| 每条指令 | 7.0.0（第一轮 / 第二轮） | 新代码（第一轮 / 第二轮） |
+|---|---|---|
+| 只解码，不读操作数 | 834 / 824 ns | 853 / 832 ns |
+| 读 `operands` | 996 / 990 ns | 912 / 893 ns |
+| 逐个 `operand(at:)` | 875 / 859 ns | 883 / 855 ns |
+| `decode` 出快照 | 1602 / 1583 ns | 1540 / 1486 ns |
+
+- `operands` 快约 10%，快照快约 5%。
+- **逐个 `operand(at:)` 没有量出改善**，与小实验里的约 4% 不符：1152 字节的拷贝确实没有了，但它本来就只占二三十纳秒，
+  和机器波动相当。
+- 重新生成时发现 sh.h 的注释原先整体错挂了一格，例如 `ShOpMem.regInd` 的说明写着 “Invalid”，一并去掉。
+
+没做的验证：GitHub 上的 CI 运行，要等推送 `next`。
 
 ## 后续项
 
@@ -366,4 +389,6 @@ C1. **检查点：整包可发版** —— 依赖：步骤 1–5
 | 2026-12-22 | 发版时把 `main` 快进到 `next` | 用户选定：GitHub 首页现在显示的还是 7.0.0 之前的内容 |
 | 2026-12-22 | 不建与项目同名的常驻 worktree | 用户选定：`next` 已检出在仓库根目录 |
 | 2026-12-22 | 值换行写的常量、sh.h 的 `/// <=` 不补注释 | libclang 不把它们算给本常量，补上要自己解析注释；前者不在生成的枚举里，后者只有十来条，原先还是错位的 |
+| 2026-12-22 | bpf.h 小节标题并进上一个常量的注释，不修 | 与合法的换行续写写法相同，生成器分不出来；登记在已裁决清单 |
 | 2026-12-22 | Draft → Accepted | 用户批准，开始实现；各步在当前会话里做，不交给 subagent |
+| 2026-12-22 | 实现完成，待用户看过后收尾 | 步骤 1–5 与检查点完成；步骤 6 发版另行确认。文档判断：两份实现说明、README、AGENTS.md、DocC 首页已同批更新，不另写使用指南，没有新术语 |

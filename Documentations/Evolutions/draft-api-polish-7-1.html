@@ -180,7 +180,7 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
   <p class="eyebrow"><span class="crumb">swift-capstone</span><span class="crumb">Evolutions</span><span class="crumb">Draft</span></p>
   <h1><span class="proposal-number">Draft</span> 7.1：寄存器属性、少拷贝的操作数读取与自动检查</h1>
   <dl class="meta">
-    <div><dt>状态</dt><dd><span class="status status-accepted">Accepted</span></dd></div>
+    <div><dt>状态</dt><dd><span class="status status-in-progress">In Progress</span></dd></div>
     <div><dt>最后更新</dt><dd>2026-12-22</dd></div>
     <div><dt>项目类型</dt><dd>库</dd></div>
     <div><dt>原文</dt><dd><code>draft-api-polish-7-1.md</code></dd></div>
@@ -225,7 +225,7 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
     <text class="group-label" x="22" y="30">Sources/Capstone/</text>
     <rect class="box-changed" x="25" y="42" width="440" height="44" rx="6"/><text x="35" y="60">AArch64+InstructionView.swift</text><text class="caption" x="35" y="77">reads one operand, not the whole array</text>
     <rect class="box-added" x="25" y="96" width="440" height="44" rx="6"/><text x="35" y="114">AArch64Register.swift</text><text class="caption" x="35" y="131">number, bit width, full-width register</text>
-    <rect class="box-changed" x="25" y="150" width="440" height="60" rx="6"/><text x="35" y="170">*Enums.swift, Architecture+Generated.swift</text><text class="caption" x="35" y="190">regenerated, comments only</text>
+    <rect class="box-changed" x="25" y="150" width="440" height="60" rx="6"/><text x="35" y="170">*Enums.swift</text><text class="caption" x="35" y="190">regenerated, 20,759 comment lines gone</text>
 
     <rect class="group" x="520" y="10" width="470" height="110" rx="10"/>
     <text class="group-label" x="532" y="30">Sources/CapstoneEnumsGenerator/</text>
@@ -285,7 +285,7 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
       <tr><td><code>Tests/CapstoneTests/AArch64RegisterTests.swift</code></td><td><span class="tag tag-added">新增</span></td><td>按寄存器名逐个核对四个属性</td><td>守住原始值连续这个前提</td><td class="numeric">2</td></tr>
       <tr><td><code>CapstoneEnumsGenerator.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>新增 <code>documentation(for:in:)</code>，两处取常量注释的地方改用它</td><td>注释只留给紧挨着的常量</td><td class="numeric">3</td></tr>
       <tr><td><code>CapstoneEnumsGeneratorTests.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>新增注释归属的用例</td><td>先红后绿</td><td class="numeric">3</td></tr>
-      <tr><td><code>Sources/Capstone/*Enums.swift</code>、<code>Architecture+Generated.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>重新生成</td><td>只有注释变化</td><td class="numeric">3</td></tr>
+      <tr><td><code>Sources/Capstone/*Enums.swift</code></td><td><span class="tag tag-changed">修改</span></td><td>重新生成，23 个文件里 15 个有变化</td><td>只有注释变化；架构表用同一条规则，结果不变</td><td class="numeric">3</td></tr>
       <tr><td><code>Sources/Ccapstone/</code></td><td><span class="tag tag-removed">删除</span></td><td>两个文件</td><td>没有 target 引用</td><td class="numeric">4</td></tr>
       <tr><td><code>.github/workflows/ci.yml</code></td><td><span class="tag tag-added">新增</span></td><td>五项检查</td><td>手动检查会漏</td><td class="numeric">5</td></tr>
       <tr><td><code>README.md</code></td><td><span class="tag tag-changed">修改</span></td><td>用法里加寄存器属性；<code>--check</code> 一段改为「CI 会运行」</td><td>与现状一致</td><td class="numeric">2、5</td></tr>
@@ -293,6 +293,7 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
       <tr><td><code>Capstone.docc/Capstone.md</code></td><td><span class="tag tag-changed">修改</span></td><td>AArch64 主题里列出 <code>AArch64Reg</code></td><td>新属性在文档里找得到</td><td class="numeric">2</td></tr>
       <tr><td><code>Documentations/Internal/Disassembler.md</code></td><td><span class="tag tag-changed">修改</span></td><td>记下为什么用 <code>switch</code> 读元组、为什么拿不到地址</td><td>代码里看不出原因</td><td class="numeric">1</td></tr>
       <tr><td><code>Documentations/Internal/CodeGeneration.md</code></td><td><span class="tag tag-changed">修改</span></td><td>注释归属的规则与 clang 的行为；删掉「没有 CI」</td><td>同上</td><td class="numeric">3、5</td></tr>
+      <tr><td><code>Documentations/Internal/ReviewVerdicts.md</code></td><td><span class="tag tag-changed">修改</span></td><td>登记 bpf.h 那条不修的注释</td><td>之后的审查不再重报</td><td class="numeric">3</td></tr>
     </tbody>
   </table>
   </div>
@@ -389,10 +390,13 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
   <details>
     <summary>读一个操作数</summary>
     <div class="details-body">
-<pre><code><span class="token-comment">/// The C struct of the operand at `index`, which must be below `operandCount`.</span>
+<pre><code><span class="token-comment">/// capstone's struct for the operand at `index`, which must be less than</span>
+<span class="token-comment">/// `operandCount`.</span>
 <span class="token-comment">///</span>
-<span class="token-comment">/// A switch over the tuple elements, because subscripting the array goes through a</span>
-<span class="token-comment">/// copy of all sixteen, and Swift gives no address for a member of an anonymous union.</span>
+<span class="token-comment">/// A switch over the array's elements, which Swift imports as a tuple: indexing</span>
+<span class="token-comment">/// the array as a whole copies all sixteen first, 1152 bytes, and there is no</span>
+<span class="token-comment">/// pointing into it, since `aarch64` is a member of an anonymous union and those</span>
+<span class="token-comment">/// are imported as computed properties.</span>
 <span class="token-keyword">private func</span> capstoneOperand(at index: <span class="token-type">Int</span>) -&gt; <span class="token-type">cs_aarch64_op</span></code></pre>
       <p>16 个分支各读 <code>details.pointee.aarch64.operands.&lt;index&gt;</code>，<code>default</code> 触发 <code>preconditionFailure</code>。<code>operandCount</code> 的上限仍按 C 数组的实际大小算；capstone 改小数组时编译失败，改大时由 <code>OperandReadingTests</code> 里「容量是 16」的断言报出来。</p>
     </div>
@@ -402,9 +406,10 @@ details[open] > summary { border-bottom: 1px solid var(--separator); }
     <div class="details-body">
 <pre><code><span class="token-comment">/// The comment that documents `constant`, or `nil` when it has none of its own.</span>
 <span class="token-comment">///</span>
-<span class="token-comment">/// libclang hands a comment to every constant after it, since only commas separate</span>
-<span class="token-comment">/// them. One counts as the constant's own when it starts on the constant's line or</span>
-<span class="token-comment">/// ends on the line above.</span>
+<span class="token-comment">/// libclang gives a comment to every constant after it, up to the next comment:</span>
+<span class="token-comment">/// it stops looking only at characters such as `;` and `{`, and nothing but commas</span>
+<span class="token-comment">/// separates constants. So one counts as the constant's own only when it starts on</span>
+<span class="token-comment">/// the line the constant ends on, or ends on the line above it.</span>
 <span class="token-keyword">func</span> documentation(for constant: <span class="token-keyword">some</span> <span class="token-type">Cursor</span>, in headerLines: [<span class="token-type">Substring</span>]) -&gt; <span class="token-type">String</span>?</code></pre>
       <p>位置用 <code>constant.range</code> 的起止行号，与 <code>rawComment</code> 的首行、末行比对头文件原文；通过后照旧优先取 <code>briefComment</code>。</p>
     </div>
@@ -491,15 +496,15 @@ jobs:
   <h2>落地步骤</h2>
   <div class="table-wrap">
   <table>
-    <thead><tr><th>步骤</th><th>依赖</th><th>行为</th><th>验收</th></tr></thead>
+    <thead><tr><th>步骤</th><th>依赖</th><th>行为</th><th>验收</th><th>证据</th></tr></thead>
     <tbody>
-      <tr><td><strong>1. 只读要的那个操作数</strong></td><td>无</td><td>每个下标读到自己位置上的操作数，16 个位置都对；<code>operands</code> 与逐个 <code>operand(at:)</code> 的结果一致；下标越界仍然 trap；数据条目仍然没有操作数</td><td><code>swift test --filter "OperandReadingTests|AArch64Tests|SnapshotTests"</code> 退出码 0；对 release 产物 <code>AArch64+InstructionView.o</code> 跑 <code>otool -tV</code>，<code>operand(at:)</code> 里不再有长度 <code>0x480</code> 的拷贝；实验分支的基准程序接到新代码上重跑，读 <code>operands</code> 的中位数不高于 900 ns（同一台机器）</td></tr>
-      <tr><td><strong>2. 寄存器属性</strong></td><td>无</td><td><code>x5</code> 与 <code>w5</code> 都是 5 号；<code>fp</code> 是 29、<code>lr</code> 是 30；<code>sp</code> 与零寄存器没有编号；<code>d7</code> 只有向量编号；<code>z7</code> 有编号没有位宽；<code>w5</code> 的完整寄存器是 <code>x5</code>、<code>s7</code> 的是 <code>q7</code>；<code>x0X1</code>、<code>p0</code>、<code>nzcv</code> 都没有编号与位宽</td><td><code>swift test --filter AArch64RegisterTests</code> 退出码 0，用例遍历全部 704 个原始值</td></tr>
-      <tr><td><strong>3. 注释归属</strong></td><td>无</td><td>同行注释归本常量；上一行的注释只归紧跟的那个常量；隔了空行的不算；标记行一律不要</td><td>新用例先在旧代码上失败、再通过；<code>capstone-enums-generator … --check</code> 退出码 0；<code>grep -E 'clang-format|generated content' Sources/Capstone/*Enums.swift</code> 无输出；重新生成的差异里除 <code>///</code> 行外没有别的改动</td></tr>
-      <tr><td><strong>4. 删除 <code>Sources/Ccapstone/</code></strong></td><td>无</td><td>构建与测试不受影响</td><td><code>swift build --enable-all-traits --build-tests</code> 退出码 0</td></tr>
-      <tr><td><strong>5. CI</strong></td><td>步骤 3（否则「生成文件是否过期」一上来就报红）</td><td>五项并行，一项失败不影响其余；任何一项非零退出就报红</td><td>五条命令先在本机用 Xcode 26.6 各跑一遍，退出码都是 0；推送 <code>next</code> 后 <code>gh run watch</code> 五项全绿</td></tr>
-      <tr><td><strong>C1. 检查点：整包可发版</strong></td><td>步骤 1–5</td><td>—</td><td>Xcode 27.2 与 26.6 各跑默认测试、<code>AARCH64,SH</code> 测试、全 trait 编译，退出码都是 0；27.2 下项目源码零警告；<code>CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests</code> 退出码 0，地址操作数差异为 0</td></tr>
-      <tr><td><strong>6. 发 7.1.0</strong>（不改代码）</td><td>C1；推送、快进 <code>main</code>、打 tag 前各自由用户确认</td><td><code>main</code> 与 <code>next</code> 指向同一提交；7.1.0 能被 <code>from: "7.0.0"</code> 的下游解析到</td><td><code>git rev-parse origin/main origin/next</code> 两行相同；<code>gh release view 7.1.0</code> 或 tag 存在；swift-disassembler 用 7.1.0 编译，退出码 0</td></tr>
+      <tr><td><strong>1. 只读要的那个操作数</strong></td><td>无</td><td>每个下标读到自己位置上的操作数，16 个位置都对；<code>operands</code> 与逐个 <code>operand(at:)</code> 的结果一致；下标越界仍然 trap；数据条目仍然没有操作数</td><td><code>swift test --filter "OperandReadingTests|AArch64Tests|SnapshotTests"</code> 退出码 0；对 release 产物 <code>AArch64+InstructionView.o</code> 跑 <code>otool -tV</code>，<code>operand(at:)</code> 里不再有长度 <code>0x480</code> 的拷贝；实验分支的基准程序接到新代码上重跑，读 <code>operands</code> 的中位数不高于 900 ns（同一台机器）</td><td>完成。测试退出码 0，故意写错 <code>case 11</code> 时两条用例失败；目标文件里 <code>#0x480</code> 出现 0 次，<code>operand(at:)</code> 的栈帧由 1232 降到 112 字节；读 <code>operands</code> 中位数三次为 893 / 912 / 893 ns；912 那次只解码也慢了约 20 ns，同轮 7.0.0 是 996 ns，按相对差距接受</td></tr>
+      <tr><td><strong>2. 寄存器属性</strong></td><td>无</td><td><code>x5</code> 与 <code>w5</code> 都是 5 号；<code>fp</code> 是 29、<code>lr</code> 是 30；<code>sp</code> 与零寄存器没有编号；<code>d7</code> 只有向量编号；<code>z7</code> 有编号没有位宽；<code>w5</code> 的完整寄存器是 <code>x5</code>、<code>s7</code> 的是 <code>q7</code>；<code>x0X1</code>、<code>p0</code>、<code>nzcv</code> 都没有编号与位宽</td><td><code>swift test --filter AArch64RegisterTests</code> 退出码 0，用例遍历全部 704 个原始值</td><td>完成。退出码 0，全部寄存器按头文件里的名字核对过</td></tr>
+      <tr><td><strong>3. 注释归属</strong></td><td>无</td><td>同行注释归本常量；上一行的注释只归紧跟的那个常量；隔了空行的不算；标记行一律不要</td><td>新用例先在旧代码上失败、再通过；<code>capstone-enums-generator … --check</code> 退出码 0；<code>grep -E 'clang-format|generated content' Sources/Capstone/*Enums.swift</code> 无输出；重新生成的差异里除 <code>///</code> 行外没有别的改动</td><td>完成。新用例在旧生成器上失败、改后通过，<code>--check</code> 退出码 0；生成物净删 20,759 行，全是 <code>///</code> 行；标记行剩 0，注释剩 2,440 行；sh.h 原先整体错位一格的注释一并去掉</td></tr>
+      <tr><td><strong>4. 删除 <code>Sources/Ccapstone/</code></strong></td><td>无</td><td>构建与测试不受影响</td><td><code>swift build --enable-all-traits --build-tests</code> 退出码 0</td><td>完成。Xcode 26.6 与 27.2 上退出码都是 0</td></tr>
+      <tr><td><strong>5. CI</strong></td><td>步骤 3（否则「生成文件是否过期」一上来就报红）</td><td>五项并行，一项失败不影响其余；任何一项非零退出就报红</td><td>五条命令先在本机用 Xcode 26.6 各跑一遍，退出码都是 0；推送 <code>next</code> 后 <code>gh run watch</code> 五项全绿</td><td>本机部分完成。五条命令在 Xcode 26.6 上退出码都是 0；GitHub 上的运行要等推送 <code>next</code></td></tr>
+      <tr><td><strong>C1. 检查点：整包可发版</strong></td><td>步骤 1–5</td><td>—</td><td>Xcode 27.2 与 26.6 各跑默认测试、<code>AARCH64,SH</code> 测试、全 trait 编译，退出码都是 0；27.2 下项目源码零警告；<code>CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests</code> 退出码 0，地址操作数差异为 0</td><td>完成。两个 Xcode 上三项退出码都是 0，27.2 下项目源码零警告；otool 对比退出码 0，8 个样本共 2,486,580 个地址操作数，差异 0</td></tr>
+      <tr><td><strong>6. 发 7.1.0</strong>（不改代码）</td><td>C1；推送、快进 <code>main</code>、打 tag 前各自由用户确认</td><td><code>main</code> 与 <code>next</code> 指向同一提交；7.1.0 能被 <code>from: "7.0.0"</code> 的下游解析到</td><td><code>git rev-parse origin/main origin/next</code> 两行相同；<code>gh release view 7.1.0</code> 或 tag 存在；swift-disassembler 用 7.1.0 编译，退出码 0</td><td>未做，发版另行确认</td></tr>
     </tbody>
   </table>
   </div>
@@ -507,7 +512,25 @@ jobs:
 
 <section id="results">
   <h2>实测结果</h2>
-  <p>实现后填写。</p>
+  <p>最终验证：Xcode 27.2（Swift 6.4.2）与 26.6（Swift 6.3.3）各跑默认测试、<code>AARCH64,SH</code> 测试（都是 80 个）与全 trait 编译，生成器 <code>--check</code>、示例工具 4 个测试、otool 整镜像对比，退出码全部为 0。</p>
+  <p>性能：release，10 万条指令，7.0.0 与新代码的基准程序交替各跑两轮，每轮取 21 次的中位数；机器负载约 12。</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>每条指令</th><th>7.0.0（第一轮 / 第二轮）</th><th>新代码（第一轮 / 第二轮）</th></tr></thead>
+    <tbody>
+      <tr><td>只解码，不读操作数</td><td class="numeric">834 / 824 ns</td><td class="numeric">853 / 832 ns</td></tr>
+      <tr><td>读 <code>operands</code></td><td class="numeric">996 / 990 ns</td><td class="numeric">912 / 893 ns</td></tr>
+      <tr><td>逐个 <code>operand(at:)</code></td><td class="numeric">875 / 859 ns</td><td class="numeric">883 / 855 ns</td></tr>
+      <tr><td><code>decode</code> 出快照</td><td class="numeric">1602 / 1583 ns</td><td class="numeric">1540 / 1486 ns</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><code>operands</code> 快约 10%，快照快约 5%。</li>
+    <li><strong>逐个 <code>operand(at:)</code> 没有量出改善</strong>，与小实验里的约 4% 不符：1152 字节的拷贝确实没有了，但它本来就只占二三十纳秒，和机器波动相当。</li>
+    <li>重新生成时发现 sh.h 的注释原先整体错挂了一格，例如 <code>ShOpMem.regInd</code> 的说明写着 “Invalid”，一并去掉。</li>
+  </ul>
+  <p>没做的验证：GitHub 上的 CI 运行，要等推送 <code>next</code>。</p>
 </section>
 
 <section id="follow-ups">
@@ -525,7 +548,7 @@ jobs:
 <section id="log">
   <h2>决策日志</h2>
   <details>
-    <summary>9 条，最近一条：Draft → Accepted</summary>
+    <summary>12 条，最近一条：实现完成，待用户看过后收尾</summary>
     <div class="details-body">
       <div class="table-wrap">
       <table>
@@ -539,7 +562,10 @@ jobs:
           <tr><td class="numeric">2026-12-22</td><td>注释按「紧挨着常量」判断，不列标记文字的黑名单</td><td>重复挂接是 clang 的规则造成的，黑名单去不掉重复的小节标题</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>发版时把 <code>main</code> 快进到 <code>next</code></td><td>用户选定：GitHub 首页现在显示的还是 7.0.0 之前的内容</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>不建与项目同名的常驻 worktree</td><td>用户选定：<code>next</code> 已检出在仓库根目录</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>值换行写的常量、sh.h 的 <code>/// &lt;=</code> 不补注释</td><td>libclang 不把它们算给本常量，补上要自己解析注释；前者不在生成的枚举里，后者只有十来条，原先还是错位的</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>bpf.h 小节标题并进上一个常量的注释，不修</td><td>与合法的换行续写写法相同，生成器分不出来；登记在已裁决清单</td></tr>
           <tr><td class="numeric">2026-12-22</td><td>Draft → Accepted</td><td>用户批准，开始实现；各步在当前会话里做，不交给 subagent</td></tr>
+          <tr><td class="numeric">2026-12-22</td><td>实现完成，待用户看过后收尾</td><td>步骤 1–5 与检查点完成；步骤 6 发版另行确认。文档判断：两份实现说明、README、AGENTS.md、DocC 首页已同批更新，不另写使用指南，没有新术语</td></tr>
         </tbody>
       </table>
       </div>

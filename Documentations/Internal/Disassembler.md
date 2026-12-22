@@ -87,7 +87,7 @@ capstone 改小数组时 `switch` 编译失败，改大时 `OperandReadingTests`
 
 Swift 6.3 与 6.4 对「调用带不安全参数闭包的函数」判定不同：6.3 认为 `withUnsafeBytes`、
 `withUnsafeMutablePointer`、`withUnsafeTemporaryAllocation`、`withCString`、`ArraySlice.span` 的调用本身
-不安全，6.4 认为安全、标了反而报「没有不安全操作」。代码以 6.4 零警告为准，6.3 下多 11 条警告，编译与测试
+不安全，6.4 认为安全、标了反而报「没有不安全操作」。代码以 6.4 零警告为准，6.3 下多 10 条警告，编译与测试
 都通过。最低工具链是 Swift 6.3（要能用 Xcode 26.6 编译），所以只能二选一，不能改用 6.4 才有的写法消掉它们。
 
 ### `[UInt8]` 输入经 `ArraySlice` 取 span
@@ -137,6 +137,8 @@ Sources/Capstone/Utils.swift                   # 枚举转换，读 C 定长数�
 - 默认 trait 与 `--traits AARCH64,SH` 两种配置，Swift 6.4 与 6.3 两个编译器；`swift build --enable-all-traits`。
 - 性能：同一组 10 万条指令，流式 0.93 µs/条（直接调 C 0.78 µs），快照 1.55 µs/条、常驻 61 MiB；6.x 是
   1.57 µs/条、301 MiB。方法见提案决策日志。
+- 7.1.0 去掉整块拷贝后，与 7.0.0 交替量两轮：流式读 `operands` 由约 0.99 降到 0.90 µs/条，快照由约 1.59 降到
+  1.51 µs/条；逐个 `operand(at:)` 量不出差别。
 
 ## 已知降级
 
