@@ -121,6 +121,21 @@ let flagSetters = await Task.detached {
 
 Both take a `RawSpan`, `Data` or `[UInt8]`.
 
+### Registers
+
+`w5` and `x5` are two unrelated identifiers to capstone. `AArch64Reg` says what
+they have in common:
+
+```swift
+AArch64Reg.w5.generalPurposeNumber // 5, as for x5
+AArch64Reg.w5.bitWidth             // 32
+AArch64Reg.w5.fullWidth            // x5
+AArch64Reg.s3.vectorNumber         // 3, as for b3, h3, d3, q3 and z3
+```
+
+A number is `nil` for a register outside its family, so `d7` is never taken for
+`x7`, and for `sp` and the zero register, which instructions both encode as 31.
+
 ### Concurrency
 
 An engine is not `Sendable`; give each task its own. Creating one is cheap, and

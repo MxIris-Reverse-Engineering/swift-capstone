@@ -105,6 +105,7 @@ Sources/Capstone/InstructionView.swift         # 视图：所有架构共有的�
 Sources/Capstone/AArch64.swift                 # AArch64 命名空间：Mode、Syntax、快照、snapshot(of:)
 Sources/Capstone/AArch64+InstructionView.swift # 视图上 AArch64 的详情访问器
 Sources/Capstone/AArch64Operand.swift          # AArch64.Operand 与它包装的 C 结构体
+Sources/Capstone/AArch64Register.swift         # AArch64Reg 的编号、位宽与完整寄存器，靠头文件里同族寄存器连续编号
 Sources/Capstone/Utils.swift                   # 枚举转换，读 C 定长数组
 ```
 

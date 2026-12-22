@@ -18,7 +18,7 @@ swift-capstone 的项目文档。每新增或重命名一份文档，都要在�
 | [0002 - 在现有 API 上补齐 v6 新增的指令信息](Evolutions/0002-expose-v6-instruction-information.md) | Implemented | 以纯新增方式暴露别名、非法标记、按真实指令填详情、前后变址写回、Apple 专有指令模式与 Sendable |
 | [0003 - 用新 Swift 特性重写封装层](Evolutions/0003-rewrite-with-modern-swift.md) | Implemented | 按架构泛型的不可复制引擎 `Disassembler<AArch64>`，流式视图与 Sendable 快照两种结果，发 7.0.0 |
 | [0004 - 重写之后的现代化收尾](Evolutions/0004-modernization-follow-up.md) | Implemented | 快照路径少两次堆分配、`internal import Ccapstone`、显式 `Sendable` 标注，修生成器的别名常量类型与参数检查 |
-| [Draft - 7.1：寄存器属性、少拷贝的操作数读取与自动检查](Evolutions/draft-api-polish-7-1.md) | Accepted | `AArch64Reg` 给出编号、位宽与完整寄存器，读操作数不再整块拷贝，生成的枚举去掉噪音注释，加 CI，发 7.1.0 |
+| [Draft - 7.1：寄存器属性、少拷贝的操作数读取与自动检查](Evolutions/draft-api-polish-7-1.md) | In Progress | `AArch64Reg` 给出编号、位宽与完整寄存器，读操作数不再整块拷贝，生成的枚举去掉噪音注释，加 CI，发 7.1.0 |
 
 ## Internal
 

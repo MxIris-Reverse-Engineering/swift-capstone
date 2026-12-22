@@ -37,6 +37,7 @@ AArch64 is the one architecture wrapped so far. capstone knows more; see
 ### AArch64
 
 - ``AArch64``
+- ``AArch64Reg``
 - ``AArch64OperandValue``
 
 ### Options
