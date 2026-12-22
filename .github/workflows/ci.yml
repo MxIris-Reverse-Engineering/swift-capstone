@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, next]
+  pull_request:
+    branches: [main, next]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tests
+            command: swift test
+          # The only configuration with an architecture compiled in that has no
+          # Swift wrapper.
+          - name: Tests with SH compiled in
+            command: swift test --traits AARCH64,SH
+          - name: Every architecture compiles
+            command: swift build --enable-all-traits --build-tests
+          # Package.resolved is not checked in, so this resolves the newest capstone
+          # the manifest allows, and fails when its headers have moved on.
+          - name: Generated files are current
+            command: >-
+              swift package resolve &&
+              swift run capstone-enums-generator
+              --include .build/checkouts/capstone/include/capstone
+              --output Sources/Capstone --check
+          - name: Example
+            command: swift test --package-path Examples/cstool
+    steps:
+      - uses: actions/checkout@v4
+      # The oldest Xcode the package supports.
+      - name: Select Xcode 26.6
+        run: sudo xcode-select --switch /Applications/Xcode_26.6.app
+      - run: swift --version
+      - run: ${{ matrix.command }}

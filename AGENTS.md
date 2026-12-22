@@ -34,6 +34,11 @@
 - After upgrading capstone, or changing how the engine decodes AArch64, rerun the opt-in whole-image comparison with `otool -tV`: `CAPSTONE_OTOOL_AGREEMENT=1 swift test --filter OtoolAgreementTests`. A plain `swift test` skips it. Address-operand differences must stay at 0; how to read the report, the normalization rules and the difference categories are in `Documentations/Internal/OtoolAgreement.md`.
 - For coverage checks, run `swift test --enable-code-coverage` and inspect the `.build` artifacts; aim to touch new instruction paths and error cases.
 
+## Continuous Integration
+- `.github/workflows/ci.yml` runs on pushes and pull requests to `main` and `next`, on Xcode 26.6: the tests, the tests with `AARCH64,SH`, the all-traits build, the generator's `--check`, and the example's tests.
+- It covers neither Swift 6.4 nor the whole-image comparison with `otool -tV`; run those locally before a release.
+- A red "Generated files are current" job means capstone's headers moved on: regenerate and commit the result.
+
 ## Commit & Pull Request Guidelines
 - Commit messages are concise and imperative (e.g., “Fix Arm64 const”, “Add RISCV”); group related changes per commit.
 - PRs should describe the change, link related issues, list how to reproduce/test, and note any generated artifacts (enum regen, docs).
