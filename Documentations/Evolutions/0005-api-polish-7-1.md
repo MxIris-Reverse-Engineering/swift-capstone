@@ -84,8 +84,9 @@
 3. **注释必须紧挨着常量。** 生成器只保留两种注释：写在常量同一行后面的，以及结束于常量上一行的；同时丢掉
    `generated content` 与 `clang-format` 标记行。架构表用同一条规则。重新生成全部枚举，只有注释变化。
 4. **删除 `Sources/Ccapstone/`。**
-5. **CI。** 推送或提 PR 到 `main`、`next` 时，在 Xcode 26.6 上并行跑五项：默认测试、`AARCH64,SH` 测试、全部架构编译、
-   生成文件是否过期、示例工具的测试。
+5. **CI。** 推送或提 PR 到 `main`、`next` 时，在 Xcode 26.6 上跑五项：默认测试、`AARCH64,SH` 测试、全部架构编译、
+   生成文件是否过期、示例工具的测试。推送在维护者 MacBook 的自建 runner 上逐项跑，PR 在 GitHub 的机器上跑：仓库是公开的，
+   谁都能提 PR，外人的代码不进自己的机器。
 6. **发 7.1.0**，并把 `main` 快进到 `next`。推送、打 tag 之前各自再确认。
 
 **没问就定的假设**：
@@ -128,7 +129,7 @@
 
 ```text
   swift-capstone/
-+   .github/workflows/ci.yml             five parallel checks, Xcode 26.6
++   .github/workflows/ci.yml             five checks, Xcode 26.6, pushes on the MacBook
     Sources/
       Capstone/
 ~       AArch64+InstructionView.swift    reads one operand, not the whole array
@@ -245,21 +246,46 @@ on:
     branches: [main, next]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# One machine runs every push, one job at a time, so a newer push replaces an older one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: ${{ matrix.name }}
-    runs-on: macos-26
+    # Pushes run on a self-hosted runner, the maintainer's MacBook Pro, registered to this
+    # repository with the label capstone-ci: on 2026-12-22 GitHub's macos-26 image left two of
+    # these five jobs unassigned through six attempts. They queue while the MacBook is asleep.
+    # Pull requests stay on GitHub's machines, since anyone can open one with code of their own.
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-26' || 'capstone-ci' }}
     timeout-minutes: 30
+    env:
+      # The oldest Xcode the package supports, chosen without xcode-select: that needs sudo, and
+      # would change the MacBook's own selection.
+      DEVELOPER_DIR: ${{ github.event_name == 'pull_request' && '/Applications/Xcode_26.6.app' || '/Applications/Xcode-26.6.0.app' }}/Contents/Developer
+      # The MacBook has git access of its own. Read none of its configuration and never prompt,
+      # so the dependencies have to resolve as they do for anyone.
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_TERMINAL_PROMPT: '0'
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: Tests
             command: swift test
+          # The only configuration with an architecture compiled in that has no
+          # Swift wrapper.
           - name: Tests with SH compiled in
             command: swift test --traits AARCH64,SH
           - name: Every architecture compiles
             command: swift build --enable-all-traits --build-tests
+          # Package.resolved is not checked in, so this resolves the newest capstone
+          # the manifest allows, and fails when its headers have moved on.
           - name: Generated files are current
             command: >-
               swift package resolve &&
@@ -270,8 +296,8 @@ jobs:
             command: swift test --package-path Examples/cstool
     steps:
       - uses: actions/checkout@v7
-      - name: Select Xcode 26.6
-        run: sudo xcode-select --switch /Applications/Xcode_26.6.app
+        with:
+          persist-credentials: false
       - run: swift --version
       - run: ${{ matrix.command }}
 ```
@@ -326,7 +352,7 @@ Release note 写两句：`AArch64Reg` 能给出编号、位宽与完整寄存器
    - 证据：（完成）Xcode 26.6 与 27.2 上退出码都是 0
 5. **CI** —— 标 5 的行
    - 依赖：步骤 3（否则「生成文件是否过期」一上来就报红）
-   - 行为：五项并行，一项失败不影响其余；任何一项非零退出就报红
+   - 行为：一项失败不影响其余；任何一项非零退出就报红
    - 验收：五条命令先在本机用 Xcode 26.6 各跑一遍 → 退出码都是 0；推送 `next` 后 `gh run watch` → 五项全绿
    - 证据：（本机部分完成）五条命令在 Xcode 26.6 上退出码都是 0；GitHub 上的运行要等推送 `next`
 
@@ -394,4 +420,5 @@ C1. **检查点：整包可发版** —— 依赖：步骤 1–5
 | 2026-12-22 | bpf.h 小节标题并进上一个常量的注释，不修 | 与合法的换行续写写法相同，生成器分不出来；登记在已裁决清单 |
 | 2026-12-22 | Draft → Accepted | 用户批准，开始实现；各步在当前会话里做，不交给 subagent |
 | 2026-12-22 | 实现完成，待用户看过后收尾 | 步骤 1–5 与检查点完成；步骤 6 发版另行确认。文档判断：两份实现说明、README、AGENTS.md、DocC 首页已同批更新，不另写使用指南，没有新术语 |
+| 2026-12-22 | 推送的 CI 改在 MacBook 自建 runner 上跑，PR 仍用 GitHub 的机器 | 用户选定：GitHub 的 `macos-26` 六轮重跑、近两小时仍有两项没分到机器；RuntimeViewer 已有同样做法 |
 | 2026-12-22 | In Progress → Implemented，编号 0005 | 用户看过后收尾；各共享分支上的最大编号是 0004，加一 |
