@@ -251,15 +251,17 @@ public enum AArch64Feature: UInt32, Sendable {
     case hasamx = 246
     case hasmul53 = 247
     case hasapplesys = 248
-    case hasccpp = 249
-    case haspan = 250
-    case haspsuao = 251
-    case hascontextidrel2 = 253
+    case hass1poe2 = 249
+    case hastev = 250
+    case hasccpp = 251
+    case haspan = 252
+    case haspsuao = 253
+    case hascontextidrel2 = 255
 }
 
 /// Group of AArch64 instructions
 public enum AArch64FeatureHaspan: UInt32, Sendable {
-    case rwv = 252
+    case rwv = 254
 }
 
 /// Group of AArch64 instructions
@@ -338,8 +340,6 @@ public enum AArch64Grp: UInt8, Sendable {
     case privilege = 6
     /// = CS_GRP_BRANCH_RELATIVE
     case branchRelative = 7
-    /// <-- mark the end of the list of groups
-    case ending = 254
 }
 
 public enum AArch64Ic: UInt32, Sendable {
@@ -1603,923 +1603,935 @@ public enum AArch64Ins: UInt32, Sendable {
     case tbx = 1249
     case tbz = 1250
     case tcancel = 1251
-    case tcommit = 1252
-    case trcit = 1253
-    case trn1 = 1254
-    case trn2 = 1255
-    case tsb = 1256
-    case tstart = 1257
-    case ttest = 1258
-    case uabalb = 1259
-    case uabalt = 1260
-    case uabal2 = 1261
-    case uabal = 1262
-    case uaba = 1263
-    case uabdlb = 1264
-    case uabdlt = 1265
-    case uabdl2 = 1266
-    case uabdl = 1267
-    case uabd = 1268
-    case uadalp = 1269
-    case uaddlb = 1270
-    case uaddlp = 1271
-    case uaddlt = 1272
-    case uaddlv = 1273
-    case uaddl2 = 1274
-    case uaddl = 1275
-    case uaddv = 1276
-    case uaddwb = 1277
-    case uaddwt = 1278
-    case uaddw2 = 1279
-    case uaddw = 1280
-    case ubfm = 1281
-    case uclamp = 1282
-    case ucvtf = 1283
-    case udf = 1284
-    case udivr = 1285
-    case udiv = 1286
-    case udot = 1287
-    case uhadd = 1288
-    case uhsubr = 1289
-    case uhsub = 1290
-    case umaddl = 1291
-    case umaxp = 1292
-    case umaxqv = 1293
-    case umaxv = 1294
-    case umax = 1295
-    case uminp = 1296
-    case uminqv = 1297
-    case uminv = 1298
-    case umin = 1299
-    case umlalb = 1300
-    case umlall = 1301
-    case umlalt = 1302
-    case umlal = 1303
-    case umlal2 = 1304
-    case umlslb = 1305
-    case umlsll = 1306
-    case umlslt = 1307
-    case umlsl = 1308
-    case umlsl2 = 1309
-    case ummla = 1310
-    case umopa = 1311
-    case umops = 1312
-    case umov = 1313
-    case umsubl = 1314
-    case umulh = 1315
-    case umullb = 1316
-    case umullt = 1317
-    case umull2 = 1318
-    case umull = 1319
-    case uqadd = 1320
-    case uqcvtn = 1321
-    case uqcvt = 1322
-    case uqdecb = 1323
-    case uqdecd = 1324
-    case uqdech = 1325
-    case uqdecp = 1326
-    case uqdecw = 1327
-    case uqincb = 1328
-    case uqincd = 1329
-    case uqinch = 1330
-    case uqincp = 1331
-    case uqincw = 1332
-    case uqrshlr = 1333
-    case uqrshl = 1334
-    case uqrshrnb = 1335
-    case uqrshrnt = 1336
-    case uqrshrn = 1337
-    case uqrshrn2 = 1338
-    case uqrshr = 1339
-    case uqshlr = 1340
-    case uqshl = 1341
-    case uqshrnb = 1342
-    case uqshrnt = 1343
-    case uqshrn = 1344
-    case uqshrn2 = 1345
-    case uqsubr = 1346
-    case uqsub = 1347
-    case uqxtnb = 1348
-    case uqxtnt = 1349
-    case uqxtn2 = 1350
-    case uqxtn = 1351
-    case urecpe = 1352
-    case urhadd = 1353
-    case urshlr = 1354
-    case urshl = 1355
-    case urshr = 1356
-    case ursqrte = 1357
-    case ursra = 1358
-    case usdot = 1359
-    case ushllb = 1360
-    case ushllt = 1361
-    case ushll2 = 1362
-    case ushll = 1363
-    case ushl = 1364
-    case ushr = 1365
-    case usmlall = 1366
-    case usmmla = 1367
-    case usmopa = 1368
-    case usmops = 1369
-    case usqadd = 1370
-    case usra = 1371
-    case usublb = 1372
-    case usublt = 1373
-    case usubl2 = 1374
-    case usubl = 1375
-    case usubwb = 1376
-    case usubwt = 1377
-    case usubw2 = 1378
-    case usubw = 1379
-    case usvdot = 1380
-    case uunpkhi = 1381
-    case uunpklo = 1382
-    case uunpk = 1383
-    case uvdot = 1384
-    case uxtb = 1385
-    case uxth = 1386
-    case uxtw = 1387
-    case uzp1 = 1388
-    case uzp2 = 1389
-    case uzpq1 = 1390
-    case uzpq2 = 1391
-    case uzp = 1392
-    case vecfp = 1393
-    case vecint = 1394
-    case wfet = 1395
-    case wfit = 1396
-    case whilege = 1397
-    case whilegt = 1398
-    case whilehi = 1399
-    case whilehs = 1400
-    case whilele = 1401
-    case whilelo = 1402
-    case whilels = 1403
-    case whilelt = 1404
-    case whilerw = 1405
-    case whilewr = 1406
-    case wkdmc = 1407
-    case wkdmd = 1408
-    case wrffr = 1409
-    case xaflag = 1410
-    case xar = 1411
-    case xpacd = 1412
-    case xpaci = 1413
-    case xtn2 = 1414
-    case xtn = 1415
-    case zero = 1416
-    case zip1 = 1417
-    case zip2 = 1418
-    case zipq1 = 1419
-    case zipq2 = 1420
-    case zip = 1421
+    case tchangeb = 1252
+    case tchangef = 1253
+    case tcommit = 1254
+    case tenter = 1255
+    case texit = 1256
+    case trcit = 1257
+    case trn1 = 1258
+    case trn2 = 1259
+    case tsb = 1260
+    case tstart = 1261
+    case ttest = 1262
+    case uabalb = 1263
+    case uabalt = 1264
+    case uabal2 = 1265
+    case uabal = 1266
+    case uaba = 1267
+    case uabdlb = 1268
+    case uabdlt = 1269
+    case uabdl2 = 1270
+    case uabdl = 1271
+    case uabd = 1272
+    case uadalp = 1273
+    case uaddlb = 1274
+    case uaddlp = 1275
+    case uaddlt = 1276
+    case uaddlv = 1277
+    case uaddl2 = 1278
+    case uaddl = 1279
+    case uaddv = 1280
+    case uaddwb = 1281
+    case uaddwt = 1282
+    case uaddw2 = 1283
+    case uaddw = 1284
+    case ubfm = 1285
+    case uclamp = 1286
+    case ucvtf = 1287
+    case udf = 1288
+    case udivr = 1289
+    case udiv = 1290
+    case udot = 1291
+    case uhadd = 1292
+    case uhsubr = 1293
+    case uhsub = 1294
+    case umaddl = 1295
+    case umaxp = 1296
+    case umaxqv = 1297
+    case umaxv = 1298
+    case umax = 1299
+    case uminp = 1300
+    case uminqv = 1301
+    case uminv = 1302
+    case umin = 1303
+    case umlalb = 1304
+    case umlall = 1305
+    case umlalt = 1306
+    case umlal = 1307
+    case umlal2 = 1308
+    case umlslb = 1309
+    case umlsll = 1310
+    case umlslt = 1311
+    case umlsl = 1312
+    case umlsl2 = 1313
+    case ummla = 1314
+    case umopa = 1315
+    case umops = 1316
+    case umov = 1317
+    case umsubl = 1318
+    case umulh = 1319
+    case umullb = 1320
+    case umullt = 1321
+    case umull2 = 1322
+    case umull = 1323
+    case uqadd = 1324
+    case uqcvtn = 1325
+    case uqcvt = 1326
+    case uqdecb = 1327
+    case uqdecd = 1328
+    case uqdech = 1329
+    case uqdecp = 1330
+    case uqdecw = 1331
+    case uqincb = 1332
+    case uqincd = 1333
+    case uqinch = 1334
+    case uqincp = 1335
+    case uqincw = 1336
+    case uqrshlr = 1337
+    case uqrshl = 1338
+    case uqrshrnb = 1339
+    case uqrshrnt = 1340
+    case uqrshrn = 1341
+    case uqrshrn2 = 1342
+    case uqrshr = 1343
+    case uqshlr = 1344
+    case uqshl = 1345
+    case uqshrnb = 1346
+    case uqshrnt = 1347
+    case uqshrn = 1348
+    case uqshrn2 = 1349
+    case uqsubr = 1350
+    case uqsub = 1351
+    case uqxtnb = 1352
+    case uqxtnt = 1353
+    case uqxtn2 = 1354
+    case uqxtn = 1355
+    case urecpe = 1356
+    case urhadd = 1357
+    case urshlr = 1358
+    case urshl = 1359
+    case urshr = 1360
+    case ursqrte = 1361
+    case ursra = 1362
+    case usdot = 1363
+    case ushllb = 1364
+    case ushllt = 1365
+    case ushll2 = 1366
+    case ushll = 1367
+    case ushl = 1368
+    case ushr = 1369
+    case usmlall = 1370
+    case usmmla = 1371
+    case usmopa = 1372
+    case usmops = 1373
+    case usqadd = 1374
+    case usra = 1375
+    case usublb = 1376
+    case usublt = 1377
+    case usubl2 = 1378
+    case usubl = 1379
+    case usubwb = 1380
+    case usubwt = 1381
+    case usubw2 = 1382
+    case usubw = 1383
+    case usvdot = 1384
+    case uunpkhi = 1385
+    case uunpklo = 1386
+    case uunpk = 1387
+    case uvdot = 1388
+    case uxtb = 1389
+    case uxth = 1390
+    case uxtw = 1391
+    case uzp1 = 1392
+    case uzp2 = 1393
+    case uzpq1 = 1394
+    case uzpq2 = 1395
+    case uzp = 1396
+    case vecfp = 1397
+    case vecint = 1398
+    case wfet = 1399
+    case wfit = 1400
+    case whilege = 1401
+    case whilegt = 1402
+    case whilehi = 1403
+    case whilehs = 1404
+    case whilele = 1405
+    case whilelo = 1406
+    case whilels = 1407
+    case whilelt = 1408
+    case whilerw = 1409
+    case whilewr = 1410
+    case wkdmc = 1411
+    case wkdmd = 1412
+    case wrffr = 1413
+    case xaflag = 1414
+    case xar = 1415
+    case xpacd = 1416
+    case xpaci = 1417
+    case xtn2 = 1418
+    case xtn = 1419
+    case zero = 1420
+    case zip1 = 1421
+    case zip2 = 1422
+    case zipq1 = 1423
+    case zipq2 = 1424
+    case zip = 1425
     /// <-- mark the end of the list of insn
-    case ending = 1422
-    case aliasBegin = 1423
+    case ending = 1426
+    case aliasBegin = 1427
     /// Real instr.: AARCH64_ADDPT_shift
-    case aliasAddpt = 1424
+    case aliasAddpt = 1428
     /// Real instr.: AARCH64_HINT
-    case aliasGcsb = 1425
+    case aliasGcsb = 1429
     /// Real instr.: AARCH64_GCSPOPM
-    case aliasGcspopm = 1426
+    case aliasGcspopm = 1430
     /// Real instr.: AARCH64_LDAPURbi
-    case aliasLdapur = 1427
+    case aliasLdapur = 1431
     /// Real instr.: AARCH64_STLLRB
-    case aliasStllrb = 1428
+    case aliasStllrb = 1432
     /// Real instr.: AARCH64_STLLRH
-    case aliasStllrh = 1429
+    case aliasStllrh = 1433
     /// Real instr.: AARCH64_STLLRW
-    case aliasStllr = 1430
+    case aliasStllr = 1434
     /// Real instr.: AARCH64_STLRB
-    case aliasStlrb = 1431
+    case aliasStlrb = 1435
     /// Real instr.: AARCH64_STLRH
-    case aliasStlrh = 1432
+    case aliasStlrh = 1436
     /// Real instr.: AARCH64_STLRW
-    case aliasStlr = 1433
+    case aliasStlr = 1437
     /// Real instr.: AARCH64_STLURbi
-    case aliasStlur = 1434
+    case aliasStlur = 1438
     /// Real instr.: AARCH64_SUBPT_shift
-    case aliasSubpt = 1435
+    case aliasSubpt = 1439
     /// Real instr.: AARCH64_LDRAAindexed
-    case aliasLdraa = 1436
+    case aliasLdraa = 1440
     /// Real instr.: AARCH64_ADDWrs
-    case aliasAdd = 1437
+    case aliasAdd = 1441
     /// Real instr.: AARCH64_ADDSWri
-    case aliasCmn = 1438
+    case aliasCmn = 1442
     /// Real instr.: AARCH64_ADDSWrs
-    case aliasAdds = 1439
+    case aliasAdds = 1443
     /// Real instr.: AARCH64_ANDWrs
-    case aliasAnd = 1440
+    case aliasAnd = 1444
     /// Real instr.: AARCH64_ANDSWrs
-    case aliasAnds = 1441
+    case aliasAnds = 1445
     /// Real instr.: AARCH64_LDRXui
-    case aliasLdr = 1442
+    case aliasLdr = 1446
     /// Real instr.: AARCH64_STRBui
-    case aliasStr = 1443
+    case aliasStr = 1447
     /// Real instr.: AARCH64_LDRBBroX
-    case aliasLdrb = 1444
+    case aliasLdrb = 1448
     /// Real instr.: AARCH64_STRBBroX
-    case aliasStrb = 1445
+    case aliasStrb = 1449
     /// Real instr.: AARCH64_LDRHHroX
-    case aliasLdrh = 1446
+    case aliasLdrh = 1450
     /// Real instr.: AARCH64_STRHHroX
-    case aliasStrh = 1447
+    case aliasStrh = 1451
     /// Real instr.: AARCH64_PRFMroX
-    case aliasPrfm = 1448
+    case aliasPrfm = 1452
     /// Real instr.: AARCH64_LDAPURBi
-    case aliasLdapurb = 1449
+    case aliasLdapurb = 1453
     /// Real instr.: AARCH64_STLURBi
-    case aliasStlurb = 1450
+    case aliasStlurb = 1454
     /// Real instr.: AARCH64_LDURXi
-    case aliasLdur = 1451
+    case aliasLdur = 1455
     /// Real instr.: AARCH64_STURXi
-    case aliasStur = 1452
+    case aliasStur = 1456
     /// Real instr.: AARCH64_PRFUMi
-    case aliasPrfum = 1453
+    case aliasPrfum = 1457
     /// Real instr.: AARCH64_LDTRXi
-    case aliasLdtr = 1454
+    case aliasLdtr = 1458
     /// Real instr.: AARCH64_STTRWi
-    case aliasSttr = 1455
+    case aliasSttr = 1459
     /// Real instr.: AARCH64_LDPWi
-    case aliasLdp = 1456
+    case aliasLdp = 1460
     /// Real instr.: AARCH64_STGPi
-    case aliasStgp = 1457
+    case aliasStgp = 1461
     /// Real instr.: AARCH64_LDNPWi
-    case aliasLdnp = 1458
+    case aliasLdnp = 1462
     /// Real instr.: AARCH64_STNPWi
-    case aliasStnp = 1459
+    case aliasStnp = 1463
     /// Real instr.: AARCH64_STGi
-    case aliasStg = 1460
+    case aliasStg = 1464
     /// Real instr.: AARCH64_UMOVvi32_idx0
-    case aliasMov = 1461
+    case aliasMov = 1465
     /// Real instr.: AARCH64_LD1Onev16b_POST
-    case aliasLd1 = 1462
+    case aliasLd1 = 1466
     /// Real instr.: AARCH64_LD1Rv8b_POST
-    case aliasLd1R = 1463
+    case aliasLd1R = 1467
     /// Real instr.: AARCH64_LDADDLB
-    case aliasStaddlb = 1464
+    case aliasStaddlb = 1468
     /// Real instr.: AARCH64_LDADDLH
-    case aliasStaddlh = 1465
+    case aliasStaddlh = 1469
     /// Real instr.: AARCH64_LDADDLW
-    case aliasStaddl = 1466
+    case aliasStaddl = 1470
     /// Real instr.: AARCH64_LDADDB
-    case aliasStaddb = 1467
+    case aliasStaddb = 1471
     /// Real instr.: AARCH64_LDADDH
-    case aliasStaddh = 1468
+    case aliasStaddh = 1472
     /// Real instr.: AARCH64_LDADDW
-    case aliasStadd = 1469
+    case aliasStadd = 1473
     /// Real instr.: AARCH64_PTRUE_B
-    case aliasPtrue = 1470
+    case aliasPtrue = 1474
     /// Real instr.: AARCH64_PTRUES_B
-    case aliasPtrues = 1471
+    case aliasPtrues = 1475
     /// Real instr.: AARCH64_CNTB_XPiI
-    case aliasCntb = 1472
+    case aliasCntb = 1476
     /// Real instr.: AARCH64_SQINCH_ZPiI
-    case aliasSqinch = 1473
+    case aliasSqinch = 1477
     /// Real instr.: AARCH64_INCB_XPiI
-    case aliasIncb = 1474
+    case aliasIncb = 1478
     /// Real instr.: AARCH64_SQINCB_XPiWdI
-    case aliasSqincb = 1475
+    case aliasSqincb = 1479
     /// Real instr.: AARCH64_UQINCB_WPiI
-    case aliasUqincb = 1476
+    case aliasUqincb = 1480
     /// Real instr.: AARCH64_ORR_ZI
-    case aliasOrr = 1477
+    case aliasOrr = 1481
     /// Real instr.: AARCH64_DUPM_ZI
-    case aliasDupm = 1478
+    case aliasDupm = 1482
     /// Real instr.: AARCH64_DUP_ZI_H
-    case aliasFmov = 1479
+    case aliasFmov = 1483
     /// Real instr.: AARCH64_EOR3_ZZZZ
-    case aliasEor3 = 1480
+    case aliasEor3 = 1484
     /// Real instr.: AARCH64_ST1B_IMM
-    case aliasSt1B = 1481
+    case aliasSt1B = 1485
     /// Real instr.: AARCH64_ST2B_IMM
-    case aliasSt2B = 1482
+    case aliasSt2B = 1486
     /// Real instr.: AARCH64_ST2Q_IMM
-    case aliasSt2Q = 1483
+    case aliasSt2Q = 1487
     /// Real instr.: AARCH64_STNT1B_ZRI
-    case aliasStnt1B = 1484
+    case aliasStnt1B = 1488
     /// Real instr.: AARCH64_LD1B_IMM
-    case aliasLd1B = 1485
+    case aliasLd1B = 1489
     /// Real instr.: AARCH64_LDNT1B_ZRI
-    case aliasLdnt1B = 1486
+    case aliasLdnt1B = 1490
     /// Real instr.: AARCH64_LD1RQ_B_IMM
-    case aliasLd1Rqb = 1487
+    case aliasLd1Rqb = 1491
     /// Real instr.: AARCH64_LD1RB_IMM
-    case aliasLd1Rb = 1488
+    case aliasLd1Rb = 1492
     /// Real instr.: AARCH64_LDFF1B_REAL
-    case aliasLdff1B = 1489
+    case aliasLdff1B = 1493
     /// Real instr.: AARCH64_LDNF1B_IMM_REAL
-    case aliasLdnf1B = 1490
+    case aliasLdnf1B = 1494
     /// Real instr.: AARCH64_LD2B_IMM
-    case aliasLd2B = 1491
+    case aliasLd2B = 1495
     /// Real instr.: AARCH64_GLD1SB_S_IMM_REAL
-    case aliasLd1Sb = 1492
+    case aliasLd1Sb = 1496
     /// Real instr.: AARCH64_PRFB_PRI
-    case aliasPrfb = 1493
+    case aliasPrfb = 1497
     /// Real instr.: AARCH64_LDNT1SB_ZZR_S_REAL
-    case aliasLdnt1Sb = 1494
+    case aliasLdnt1Sb = 1498
     /// Real instr.: AARCH64_LD1RO_B_IMM
-    case aliasLd1Rob = 1495
+    case aliasLd1Rob = 1499
     /// Real instr.: AARCH64_GLD1Q
-    case aliasLd1Q = 1496
+    case aliasLd1Q = 1500
     /// Real instr.: AARCH64_SST1Q
-    case aliasSt1Q = 1497
+    case aliasSt1Q = 1501
     /// Real instr.: AARCH64_LD1W_Q_IMM
-    case aliasLd1W = 1498
+    case aliasLd1W = 1502
     /// Real instr.: AARCH64_PMOV_PZI_B
-    case aliasPmov = 1499
+    case aliasPmov = 1503
     /// Real instr.: AARCH64_MSRpstatesvcrImm1
-    case aliasSmstart = 1500
+    case aliasSmstart = 1504
     /// Real instr.: AARCH64_MSRpstatesvcrImm1
-    case aliasSmstop = 1501
+    case aliasSmstop = 1505
     /// Real instr.: AARCH64_ZERO_M
-    case aliasZero = 1502
+    case aliasZero = 1506
     /// Real instr.: AARCH64_MOVT
-    case aliasMovt = 1503
+    case aliasMovt = 1507
     /// Real instr.: AARCH64_HINT
-    case aliasNop = 1504
+    case aliasNop = 1508
     /// Real instr.: AARCH64_HINT
-    case aliasYield = 1505
+    case aliasYield = 1509
     /// Real instr.: AARCH64_HINT
-    case aliasWfe = 1506
+    case aliasWfe = 1510
     /// Real instr.: AARCH64_HINT
-    case aliasWfi = 1507
+    case aliasWfi = 1511
     /// Real instr.: AARCH64_HINT
-    case aliasSev = 1508
+    case aliasSev = 1512
     /// Real instr.: AARCH64_HINT
-    case aliasSevl = 1509
+    case aliasSevl = 1513
     /// Real instr.: AARCH64_HINT
-    case aliasDgh = 1510
+    case aliasDgh = 1514
     /// Real instr.: AARCH64_HINT
-    case aliasEsb = 1511
+    case aliasEsb = 1515
     /// Real instr.: AARCH64_HINT
-    case aliasCsdb = 1512
+    case aliasCsdb = 1516
     /// Real instr.: AARCH64_HINT
-    case aliasBti = 1513
+    case aliasBti = 1517
     /// Real instr.: AARCH64_HINT
-    case aliasPsb = 1514
+    case aliasPsb = 1518
     /// Real instr.: AARCH64_CHKFEAT
-    case aliasChkfeat = 1515
+    case aliasChkfeat = 1519
     /// Real instr.: AARCH64_PACIAZ
-    case aliasPaciaz = 1516
+    case aliasPaciaz = 1520
     /// Real instr.: AARCH64_PACIBZ
-    case aliasPacibz = 1517
+    case aliasPacibz = 1521
     /// Real instr.: AARCH64_AUTIAZ
-    case aliasAutiaz = 1518
+    case aliasAutiaz = 1522
     /// Real instr.: AARCH64_AUTIBZ
-    case aliasAutibz = 1519
+    case aliasAutibz = 1523
     /// Real instr.: AARCH64_PACIASP
-    case aliasPaciasp = 1520
+    case aliasPaciasp = 1524
     /// Real instr.: AARCH64_PACIBSP
-    case aliasPacibsp = 1521
+    case aliasPacibsp = 1525
     /// Real instr.: AARCH64_AUTIASP
-    case aliasAutiasp = 1522
+    case aliasAutiasp = 1526
     /// Real instr.: AARCH64_AUTIBSP
-    case aliasAutibsp = 1523
+    case aliasAutibsp = 1527
     /// Real instr.: AARCH64_PACIA1716
-    case aliasPacia1716 = 1524
+    case aliasPacia1716 = 1528
     /// Real instr.: AARCH64_PACIB1716
-    case aliasPacib1716 = 1525
+    case aliasPacib1716 = 1529
     /// Real instr.: AARCH64_AUTIA1716
-    case aliasAutia1716 = 1526
+    case aliasAutia1716 = 1530
     /// Real instr.: AARCH64_AUTIB1716
-    case aliasAutib1716 = 1527
+    case aliasAutib1716 = 1531
     /// Real instr.: AARCH64_XPACLRI
-    case aliasXpaclri = 1528
+    case aliasXpaclri = 1532
     /// Real instr.: AARCH64_LDRABindexed
-    case aliasLdrab = 1529
+    case aliasLdrab = 1533
     /// Real instr.: AARCH64_PACM
-    case aliasPacm = 1530
+    case aliasPacm = 1534
     /// Real instr.: AARCH64_CLREX
-    case aliasClrex = 1531
+    case aliasClrex = 1535
     /// Real instr.: AARCH64_ISB
-    case aliasIsb = 1532
+    case aliasIsb = 1536
     /// Real instr.: AARCH64_DSB
-    case aliasSsbb = 1533
+    case aliasSsbb = 1537
     /// Real instr.: AARCH64_DSB
-    case aliasPssbb = 1534
+    case aliasPssbb = 1538
     /// Real instr.: AARCH64_DSB
-    case aliasDfb = 1535
+    case aliasDfb = 1539
     /// Real instr.: AARCH64_SYSxt
-    case aliasSys = 1536
+    case aliasSys = 1540
     /// Real instr.: AARCH64_MOVNWi
-    case aliasMovn = 1537
+    case aliasMovn = 1541
     /// Real instr.: AARCH64_MOVZWi
-    case aliasMovz = 1538
+    case aliasMovz = 1542
     /// Real instr.: AARCH64_SBCWr
-    case aliasNgc = 1539
+    case aliasNgc = 1543
     /// Real instr.: AARCH64_SBCSWr
-    case aliasNgcs = 1540
+    case aliasNgcs = 1544
     /// Real instr.: AARCH64_SUBWrs
-    case aliasSub = 1541
+    case aliasSub = 1545
     /// Real instr.: AARCH64_SUBSWri
-    case aliasCmp = 1542
+    case aliasCmp = 1546
     /// Real instr.: AARCH64_SUBSWrs
-    case aliasSubs = 1543
+    case aliasSubs = 1547
     /// Real instr.: AARCH64_SUBWrs
-    case aliasNeg = 1544
+    case aliasNeg = 1548
     /// Real instr.: AARCH64_SUBSWrs
-    case aliasNegs = 1545
+    case aliasNegs = 1549
     /// Real instr.: AARCH64_MADDWrrr
-    case aliasMul = 1546
+    case aliasMul = 1550
     /// Real instr.: AARCH64_MSUBWrrr
-    case aliasMneg = 1547
+    case aliasMneg = 1551
     /// Real instr.: AARCH64_SMADDLrrr
-    case aliasSmull = 1548
+    case aliasSmull = 1552
     /// Real instr.: AARCH64_SMSUBLrrr
-    case aliasSmnegl = 1549
+    case aliasSmnegl = 1553
     /// Real instr.: AARCH64_UMADDLrrr
-    case aliasUmull = 1550
+    case aliasUmull = 1554
     /// Real instr.: AARCH64_UMSUBLrrr
-    case aliasUmnegl = 1551
+    case aliasUmnegl = 1555
     /// Real instr.: AARCH64_LDCLRLB
-    case aliasStclrlb = 1552
+    case aliasStclrlb = 1556
     /// Real instr.: AARCH64_LDCLRLH
-    case aliasStclrlh = 1553
+    case aliasStclrlh = 1557
     /// Real instr.: AARCH64_LDCLRLW
-    case aliasStclrl = 1554
+    case aliasStclrl = 1558
     /// Real instr.: AARCH64_LDCLRB
-    case aliasStclrb = 1555
+    case aliasStclrb = 1559
     /// Real instr.: AARCH64_LDCLRH
-    case aliasStclrh = 1556
+    case aliasStclrh = 1560
     /// Real instr.: AARCH64_LDCLRW
-    case aliasStclr = 1557
+    case aliasStclr = 1561
     /// Real instr.: AARCH64_LDEORLB
-    case aliasSteorlb = 1558
+    case aliasSteorlb = 1562
     /// Real instr.: AARCH64_LDEORLH
-    case aliasSteorlh = 1559
+    case aliasSteorlh = 1563
     /// Real instr.: AARCH64_LDEORLW
-    case aliasSteorl = 1560
+    case aliasSteorl = 1564
     /// Real instr.: AARCH64_LDEORB
-    case aliasSteorb = 1561
+    case aliasSteorb = 1565
     /// Real instr.: AARCH64_LDEORH
-    case aliasSteorh = 1562
+    case aliasSteorh = 1566
     /// Real instr.: AARCH64_LDEORW
-    case aliasSteor = 1563
+    case aliasSteor = 1567
     /// Real instr.: AARCH64_LDSETLB
-    case aliasStsetlb = 1564
+    case aliasStsetlb = 1568
     /// Real instr.: AARCH64_LDSETLH
-    case aliasStsetlh = 1565
+    case aliasStsetlh = 1569
     /// Real instr.: AARCH64_LDSETLW
-    case aliasStsetl = 1566
+    case aliasStsetl = 1570
     /// Real instr.: AARCH64_LDSETB
-    case aliasStsetb = 1567
+    case aliasStsetb = 1571
     /// Real instr.: AARCH64_LDSETH
-    case aliasStseth = 1568
+    case aliasStseth = 1572
     /// Real instr.: AARCH64_LDSETW
-    case aliasStset = 1569
+    case aliasStset = 1573
     /// Real instr.: AARCH64_LDSMAXLB
-    case aliasStsmaxlb = 1570
+    case aliasStsmaxlb = 1574
     /// Real instr.: AARCH64_LDSMAXLH
-    case aliasStsmaxlh = 1571
+    case aliasStsmaxlh = 1575
     /// Real instr.: AARCH64_LDSMAXLW
-    case aliasStsmaxl = 1572
+    case aliasStsmaxl = 1576
     /// Real instr.: AARCH64_LDSMAXB
-    case aliasStsmaxb = 1573
+    case aliasStsmaxb = 1577
     /// Real instr.: AARCH64_LDSMAXH
-    case aliasStsmaxh = 1574
+    case aliasStsmaxh = 1578
     /// Real instr.: AARCH64_LDSMAXW
-    case aliasStsmax = 1575
+    case aliasStsmax = 1579
     /// Real instr.: AARCH64_LDSMINLB
-    case aliasStsminlb = 1576
+    case aliasStsminlb = 1580
     /// Real instr.: AARCH64_LDSMINLH
-    case aliasStsminlh = 1577
+    case aliasStsminlh = 1581
     /// Real instr.: AARCH64_LDSMINLW
-    case aliasStsminl = 1578
+    case aliasStsminl = 1582
     /// Real instr.: AARCH64_LDSMINB
-    case aliasStsminb = 1579
+    case aliasStsminb = 1583
     /// Real instr.: AARCH64_LDSMINH
-    case aliasStsminh = 1580
+    case aliasStsminh = 1584
     /// Real instr.: AARCH64_LDSMINW
-    case aliasStsmin = 1581
+    case aliasStsmin = 1585
     /// Real instr.: AARCH64_LDUMAXLB
-    case aliasStumaxlb = 1582
+    case aliasStumaxlb = 1586
     /// Real instr.: AARCH64_LDUMAXLH
-    case aliasStumaxlh = 1583
+    case aliasStumaxlh = 1587
     /// Real instr.: AARCH64_LDUMAXLW
-    case aliasStumaxl = 1584
+    case aliasStumaxl = 1588
     /// Real instr.: AARCH64_LDUMAXB
-    case aliasStumaxb = 1585
+    case aliasStumaxb = 1589
     /// Real instr.: AARCH64_LDUMAXH
-    case aliasStumaxh = 1586
+    case aliasStumaxh = 1590
     /// Real instr.: AARCH64_LDUMAXW
-    case aliasStumax = 1587
+    case aliasStumax = 1591
     /// Real instr.: AARCH64_LDUMINLB
-    case aliasStuminlb = 1588
+    case aliasStuminlb = 1592
     /// Real instr.: AARCH64_LDUMINLH
-    case aliasStuminlh = 1589
+    case aliasStuminlh = 1593
     /// Real instr.: AARCH64_LDUMINLW
-    case aliasStuminl = 1590
+    case aliasStuminl = 1594
     /// Real instr.: AARCH64_LDUMINB
-    case aliasStuminb = 1591
+    case aliasStuminb = 1595
     /// Real instr.: AARCH64_LDUMINH
-    case aliasStuminh = 1592
+    case aliasStuminh = 1596
     /// Real instr.: AARCH64_LDUMINW
-    case aliasStumin = 1593
+    case aliasStumin = 1597
     /// Real instr.: AARCH64_IRG
-    case aliasIrg = 1594
+    case aliasIrg = 1598
     /// Real instr.: AARCH64_LDG
-    case aliasLdg = 1595
+    case aliasLdg = 1599
     /// Real instr.: AARCH64_STZGi
-    case aliasStzg = 1596
+    case aliasStzg = 1600
     /// Real instr.: AARCH64_ST2Gi
-    case aliasSt2G = 1597
+    case aliasSt2G = 1601
     /// Real instr.: AARCH64_STZ2Gi
-    case aliasStz2G = 1598
+    case aliasStz2G = 1602
     /// Real instr.: AARCH64_BICSWrs
-    case aliasBics = 1599
+    case aliasBics = 1603
     /// Real instr.: AARCH64_BICWrs
-    case aliasBic = 1600
+    case aliasBic = 1604
     /// Real instr.: AARCH64_EONWrs
-    case aliasEon = 1601
+    case aliasEon = 1605
     /// Real instr.: AARCH64_EORWrs
-    case aliasEor = 1602
+    case aliasEor = 1606
     /// Real instr.: AARCH64_ORNWrs
-    case aliasOrn = 1603
+    case aliasOrn = 1607
     /// Real instr.: AARCH64_ORNWrs
-    case aliasMvn = 1604
+    case aliasMvn = 1608
     /// Real instr.: AARCH64_ANDSWri
-    case aliasTst = 1605
+    case aliasTst = 1609
     /// Real instr.: AARCH64_EXTRWrri
-    case aliasRor = 1606
+    case aliasRor = 1610
     /// Real instr.: AARCH64_SBFMWri
-    case aliasAsr = 1607
+    case aliasAsr = 1611
     /// Real instr.: AARCH64_SBFMWri
-    case aliasSxtb = 1608
+    case aliasSxtb = 1612
     /// Real instr.: AARCH64_SBFMWri
-    case aliasSxth = 1609
+    case aliasSxth = 1613
     /// Real instr.: AARCH64_SBFMXri
-    case aliasSxtw = 1610
+    case aliasSxtw = 1614
     /// Real instr.: AARCH64_UBFMWri
-    case aliasLsr = 1611
+    case aliasLsr = 1615
     /// Real instr.: AARCH64_UBFMWri
-    case aliasUxtb = 1612
+    case aliasUxtb = 1616
     /// Real instr.: AARCH64_UBFMWri
-    case aliasUxth = 1613
+    case aliasUxth = 1617
     /// Real instr.: AARCH64_UBFMXri
-    case aliasUxtw = 1614
+    case aliasUxtw = 1618
     /// Real instr.: AARCH64_CSINCWr
-    case aliasCset = 1615
+    case aliasCset = 1619
     /// Real instr.: AARCH64_CSINVWr
-    case aliasCsetm = 1616
+    case aliasCsetm = 1620
     /// Real instr.: AARCH64_CSINCWr
-    case aliasCinc = 1617
+    case aliasCinc = 1621
     /// Real instr.: AARCH64_CSINVWr
-    case aliasCinv = 1618
+    case aliasCinv = 1622
     /// Real instr.: AARCH64_CSNEGWr
-    case aliasCneg = 1619
+    case aliasCneg = 1623
     /// Real instr.: AARCH64_RET
-    case aliasRet = 1620
+    case aliasRet = 1624
     /// Real instr.: AARCH64_DCPS1
-    case aliasDcps1 = 1621
+    case aliasDcps1 = 1625
     /// Real instr.: AARCH64_DCPS2
-    case aliasDcps2 = 1622
+    case aliasDcps2 = 1626
     /// Real instr.: AARCH64_DCPS3
-    case aliasDcps3 = 1623
+    case aliasDcps3 = 1627
     /// Real instr.: AARCH64_LDPSWi
-    case aliasLdpsw = 1624
+    case aliasLdpsw = 1628
     /// Real instr.: AARCH64_LDRSHWroX
-    case aliasLdrsh = 1625
+    case aliasLdrsh = 1629
     /// Real instr.: AARCH64_LDRSBWroX
-    case aliasLdrsb = 1626
+    case aliasLdrsb = 1630
     /// Real instr.: AARCH64_LDRSWroX
-    case aliasLdrsw = 1627
+    case aliasLdrsw = 1631
     /// Real instr.: AARCH64_LDURHHi
-    case aliasLdurh = 1628
+    case aliasLdurh = 1632
     /// Real instr.: AARCH64_LDURBBi
-    case aliasLdurb = 1629
+    case aliasLdurb = 1633
     /// Real instr.: AARCH64_LDURSHWi
-    case aliasLdursh = 1630
+    case aliasLdursh = 1634
     /// Real instr.: AARCH64_LDURSBWi
-    case aliasLdursb = 1631
+    case aliasLdursb = 1635
     /// Real instr.: AARCH64_LDURSWi
-    case aliasLdursw = 1632
+    case aliasLdursw = 1636
     /// Real instr.: AARCH64_LDTRHi
-    case aliasLdtrh = 1633
+    case aliasLdtrh = 1637
     /// Real instr.: AARCH64_LDTRBi
-    case aliasLdtrb = 1634
+    case aliasLdtrb = 1638
     /// Real instr.: AARCH64_LDTRSHWi
-    case aliasLdtrsh = 1635
+    case aliasLdtrsh = 1639
     /// Real instr.: AARCH64_LDTRSBWi
-    case aliasLdtrsb = 1636
+    case aliasLdtrsb = 1640
     /// Real instr.: AARCH64_LDTRSWi
-    case aliasLdtrsw = 1637
+    case aliasLdtrsw = 1641
     /// Real instr.: AARCH64_STPWi
-    case aliasStp = 1638
+    case aliasStp = 1642
     /// Real instr.: AARCH64_STURHHi
-    case aliasSturh = 1639
+    case aliasSturh = 1643
     /// Real instr.: AARCH64_STURBBi
-    case aliasSturb = 1640
+    case aliasSturb = 1644
     /// Real instr.: AARCH64_STLURHi
-    case aliasStlurh = 1641
+    case aliasStlurh = 1645
     /// Real instr.: AARCH64_LDAPURSBWi
-    case aliasLdapursb = 1642
+    case aliasLdapursb = 1646
     /// Real instr.: AARCH64_LDAPURHi
-    case aliasLdapurh = 1643
+    case aliasLdapurh = 1647
     /// Real instr.: AARCH64_LDAPURSHWi
-    case aliasLdapursh = 1644
+    case aliasLdapursh = 1648
     /// Real instr.: AARCH64_LDAPURSWi
-    case aliasLdapursw = 1645
+    case aliasLdapursw = 1649
     /// Real instr.: AARCH64_STTRHi
-    case aliasSttrh = 1646
+    case aliasSttrh = 1650
     /// Real instr.: AARCH64_STTRBi
-    case aliasSttrb = 1647
+    case aliasSttrb = 1651
     /// Real instr.: AARCH64_BICv4i16
-    case aliasBic4H = 1648
+    case aliasBic4H = 1652
     /// Real instr.: AARCH64_BICv8i16
-    case aliasBic8H = 1649
+    case aliasBic8H = 1653
     /// Real instr.: AARCH64_BICv2i32
-    case aliasBic2S = 1650
+    case aliasBic2S = 1654
     /// Real instr.: AARCH64_BICv4i32
-    case aliasBic4S = 1651
+    case aliasBic4S = 1655
     /// Real instr.: AARCH64_ORRv4i16
-    case aliasOrr4H = 1652
+    case aliasOrr4H = 1656
     /// Real instr.: AARCH64_ORRv8i16
-    case aliasOrr8H = 1653
+    case aliasOrr8H = 1657
     /// Real instr.: AARCH64_ORRv2i32
-    case aliasOrr2S = 1654
+    case aliasOrr2S = 1658
     /// Real instr.: AARCH64_ORRv4i32
-    case aliasOrr4S = 1655
+    case aliasOrr4S = 1659
     /// Real instr.: AARCH64_SSHLLv8i8_shift
-    case aliasSxtl8H = 1656
+    case aliasSxtl8H = 1660
     /// Real instr.: AARCH64_SSHLLv8i8_shift
-    case aliasSxtl = 1657
+    case aliasSxtl = 1661
     /// Real instr.: AARCH64_SSHLLv4i16_shift
-    case aliasSxtl4S = 1658
+    case aliasSxtl4S = 1662
     /// Real instr.: AARCH64_SSHLLv2i32_shift
-    case aliasSxtl2D = 1659
+    case aliasSxtl2D = 1663
     /// Real instr.: AARCH64_SSHLLv16i8_shift
-    case aliasSxtl28H = 1660
+    case aliasSxtl28H = 1664
     /// Real instr.: AARCH64_SSHLLv16i8_shift
-    case aliasSxtl2 = 1661
+    case aliasSxtl2 = 1665
     /// Real instr.: AARCH64_SSHLLv8i16_shift
-    case aliasSxtl24S = 1662
+    case aliasSxtl24S = 1666
     /// Real instr.: AARCH64_SSHLLv4i32_shift
-    case aliasSxtl22D = 1663
+    case aliasSxtl22D = 1667
     /// Real instr.: AARCH64_USHLLv8i8_shift
-    case aliasUxtl8H = 1664
+    case aliasUxtl8H = 1668
     /// Real instr.: AARCH64_USHLLv8i8_shift
-    case aliasUxtl = 1665
+    case aliasUxtl = 1669
     /// Real instr.: AARCH64_USHLLv4i16_shift
-    case aliasUxtl4S = 1666
+    case aliasUxtl4S = 1670
     /// Real instr.: AARCH64_USHLLv2i32_shift
-    case aliasUxtl2D = 1667
+    case aliasUxtl2D = 1671
     /// Real instr.: AARCH64_USHLLv16i8_shift
-    case aliasUxtl28H = 1668
+    case aliasUxtl28H = 1672
     /// Real instr.: AARCH64_USHLLv16i8_shift
-    case aliasUxtl2 = 1669
+    case aliasUxtl2 = 1673
     /// Real instr.: AARCH64_USHLLv8i16_shift
-    case aliasUxtl24S = 1670
+    case aliasUxtl24S = 1674
     /// Real instr.: AARCH64_USHLLv4i32_shift
-    case aliasUxtl22D = 1671
+    case aliasUxtl22D = 1675
     /// Real instr.: AARCH64_LD2Twov16b_POST
-    case aliasLd2 = 1672
+    case aliasLd2 = 1676
     /// Real instr.: AARCH64_LD3Threev16b_POST
-    case aliasLd3 = 1673
+    case aliasLd3 = 1677
     /// Real instr.: AARCH64_LD4Fourv16b_POST
-    case aliasLd4 = 1674
+    case aliasLd4 = 1678
     /// Real instr.: AARCH64_ST1Onev16b_POST
-    case aliasSt1 = 1675
+    case aliasSt1 = 1679
     /// Real instr.: AARCH64_ST2Twov16b_POST
-    case aliasSt2 = 1676
+    case aliasSt2 = 1680
     /// Real instr.: AARCH64_ST3Threev16b_POST
-    case aliasSt3 = 1677
+    case aliasSt3 = 1681
     /// Real instr.: AARCH64_ST4Fourv16b_POST
-    case aliasSt4 = 1678
+    case aliasSt4 = 1682
     /// Real instr.: AARCH64_LD2Rv8b_POST
-    case aliasLd2R = 1679
+    case aliasLd2R = 1683
     /// Real instr.: AARCH64_LD3Rv8b_POST
-    case aliasLd3R = 1680
+    case aliasLd3R = 1684
     /// Real instr.: AARCH64_LD4Rv8b_POST
-    case aliasLd4R = 1681
+    case aliasLd4R = 1685
     /// Real instr.: AARCH64_HINT
-    case aliasClrbhb = 1682
+    case aliasClrbhb = 1686
     /// Real instr.: AARCH64_STILPW
-    case aliasStilp = 1683
+    case aliasStilp = 1687
     /// Real instr.: AARCH64_STL1
-    case aliasStl1 = 1684
+    case aliasStl1 = 1688
     /// Real instr.: AARCH64_SYSPxt_XZR
-    case aliasSysp = 1685
+    case aliasSysp = 1689
     /// Real instr.: AARCH64_LD1SW_D_IMM
-    case aliasLd1Sw = 1686
+    case aliasLd1Sw = 1690
     /// Real instr.: AARCH64_LD1H_IMM
-    case aliasLd1H = 1687
+    case aliasLd1H = 1691
     /// Real instr.: AARCH64_LD1SH_D_IMM
-    case aliasLd1Sh = 1688
+    case aliasLd1Sh = 1692
     /// Real instr.: AARCH64_LD1D_IMM
-    case aliasLd1D = 1689
+    case aliasLd1D = 1693
     /// Real instr.: AARCH64_LD1RSW_IMM
-    case aliasLd1Rsw = 1690
+    case aliasLd1Rsw = 1694
     /// Real instr.: AARCH64_LD1RH_IMM
-    case aliasLd1Rh = 1691
+    case aliasLd1Rh = 1695
     /// Real instr.: AARCH64_LD1RSH_D_IMM
-    case aliasLd1Rsh = 1692
+    case aliasLd1Rsh = 1696
     /// Real instr.: AARCH64_LD1RW_IMM
-    case aliasLd1Rw = 1693
+    case aliasLd1Rw = 1697
     /// Real instr.: AARCH64_LD1RSB_D_IMM
-    case aliasLd1Rsb = 1694
+    case aliasLd1Rsb = 1698
     /// Real instr.: AARCH64_LD1RD_IMM
-    case aliasLd1Rd = 1695
+    case aliasLd1Rd = 1699
     /// Real instr.: AARCH64_LD1RQ_H_IMM
-    case aliasLd1Rqh = 1696
+    case aliasLd1Rqh = 1700
     /// Real instr.: AARCH64_LD1RQ_W_IMM
-    case aliasLd1Rqw = 1697
+    case aliasLd1Rqw = 1701
     /// Real instr.: AARCH64_LD1RQ_D_IMM
-    case aliasLd1Rqd = 1698
+    case aliasLd1Rqd = 1702
     /// Real instr.: AARCH64_LDNF1SW_D_IMM_REAL
-    case aliasLdnf1Sw = 1699
+    case aliasLdnf1Sw = 1703
     /// Real instr.: AARCH64_LDNF1H_IMM_REAL
-    case aliasLdnf1H = 1700
+    case aliasLdnf1H = 1704
     /// Real instr.: AARCH64_LDNF1SH_D_IMM_REAL
-    case aliasLdnf1Sh = 1701
+    case aliasLdnf1Sh = 1705
     /// Real instr.: AARCH64_LDNF1W_IMM_REAL
-    case aliasLdnf1W = 1702
+    case aliasLdnf1W = 1706
     /// Real instr.: AARCH64_LDNF1SB_D_IMM_REAL
-    case aliasLdnf1Sb = 1703
+    case aliasLdnf1Sb = 1707
     /// Real instr.: AARCH64_LDNF1D_IMM_REAL
-    case aliasLdnf1D = 1704
+    case aliasLdnf1D = 1708
     /// Real instr.: AARCH64_LDFF1SW_D_REAL
-    case aliasLdff1Sw = 1705
+    case aliasLdff1Sw = 1709
     /// Real instr.: AARCH64_LDFF1H_REAL
-    case aliasLdff1H = 1706
+    case aliasLdff1H = 1710
     /// Real instr.: AARCH64_LDFF1SH_D_REAL
-    case aliasLdff1Sh = 1707
+    case aliasLdff1Sh = 1711
     /// Real instr.: AARCH64_LDFF1W_REAL
-    case aliasLdff1W = 1708
+    case aliasLdff1W = 1712
     /// Real instr.: AARCH64_LDFF1SB_D_REAL
-    case aliasLdff1Sb = 1709
+    case aliasLdff1Sb = 1713
     /// Real instr.: AARCH64_LDFF1D_REAL
-    case aliasLdff1D = 1710
+    case aliasLdff1D = 1714
     /// Real instr.: AARCH64_LD3B_IMM
-    case aliasLd3B = 1711
+    case aliasLd3B = 1715
     /// Real instr.: AARCH64_LD4B_IMM
-    case aliasLd4B = 1712
+    case aliasLd4B = 1716
     /// Real instr.: AARCH64_LD2H_IMM
-    case aliasLd2H = 1713
+    case aliasLd2H = 1717
     /// Real instr.: AARCH64_LD3H_IMM
-    case aliasLd3H = 1714
+    case aliasLd3H = 1718
     /// Real instr.: AARCH64_LD4H_IMM
-    case aliasLd4H = 1715
+    case aliasLd4H = 1719
     /// Real instr.: AARCH64_LD2W_IMM
-    case aliasLd2W = 1716
+    case aliasLd2W = 1720
     /// Real instr.: AARCH64_LD3W_IMM
-    case aliasLd3W = 1717
+    case aliasLd3W = 1721
     /// Real instr.: AARCH64_LD4W_IMM
-    case aliasLd4W = 1718
+    case aliasLd4W = 1722
     /// Real instr.: AARCH64_LD2D_IMM
-    case aliasLd2D = 1719
+    case aliasLd2D = 1723
     /// Real instr.: AARCH64_LD3D_IMM
-    case aliasLd3D = 1720
+    case aliasLd3D = 1724
     /// Real instr.: AARCH64_LD4D_IMM
-    case aliasLd4D = 1721
+    case aliasLd4D = 1725
     /// Real instr.: AARCH64_LD2Q_IMM
-    case aliasLd2Q = 1722
+    case aliasLd2Q = 1726
     /// Real instr.: AARCH64_LD3Q_IMM
-    case aliasLd3Q = 1723
+    case aliasLd3Q = 1727
     /// Real instr.: AARCH64_LD4Q_IMM
-    case aliasLd4Q = 1724
+    case aliasLd4Q = 1728
     /// Real instr.: AARCH64_LDNT1H_ZRI
-    case aliasLdnt1H = 1725
+    case aliasLdnt1H = 1729
     /// Real instr.: AARCH64_LDNT1W_ZRI
-    case aliasLdnt1W = 1726
+    case aliasLdnt1W = 1730
     /// Real instr.: AARCH64_LDNT1D_ZRI
-    case aliasLdnt1D = 1727
+    case aliasLdnt1D = 1731
     /// Real instr.: AARCH64_ST1H_IMM
-    case aliasSt1H = 1728
+    case aliasSt1H = 1732
     /// Real instr.: AARCH64_ST1W_IMM
-    case aliasSt1W = 1729
+    case aliasSt1W = 1733
     /// Real instr.: AARCH64_ST1D_IMM
-    case aliasSt1D = 1730
+    case aliasSt1D = 1734
     /// Real instr.: AARCH64_ST3B_IMM
-    case aliasSt3B = 1731
+    case aliasSt3B = 1735
     /// Real instr.: AARCH64_ST4B_IMM
-    case aliasSt4B = 1732
+    case aliasSt4B = 1736
     /// Real instr.: AARCH64_ST2H_IMM
-    case aliasSt2H = 1733
+    case aliasSt2H = 1737
     /// Real instr.: AARCH64_ST3H_IMM
-    case aliasSt3H = 1734
+    case aliasSt3H = 1738
     /// Real instr.: AARCH64_ST4H_IMM
-    case aliasSt4H = 1735
+    case aliasSt4H = 1739
     /// Real instr.: AARCH64_ST2W_IMM
-    case aliasSt2W = 1736
+    case aliasSt2W = 1740
     /// Real instr.: AARCH64_ST3W_IMM
-    case aliasSt3W = 1737
+    case aliasSt3W = 1741
     /// Real instr.: AARCH64_ST4W_IMM
-    case aliasSt4W = 1738
+    case aliasSt4W = 1742
     /// Real instr.: AARCH64_ST2D_IMM
-    case aliasSt2D = 1739
+    case aliasSt2D = 1743
     /// Real instr.: AARCH64_ST3D_IMM
-    case aliasSt3D = 1740
+    case aliasSt3D = 1744
     /// Real instr.: AARCH64_ST4D_IMM
-    case aliasSt4D = 1741
+    case aliasSt4D = 1745
     /// Real instr.: AARCH64_ST3Q_IMM
-    case aliasSt3Q = 1742
+    case aliasSt3Q = 1746
     /// Real instr.: AARCH64_ST4Q_IMM
-    case aliasSt4Q = 1743
+    case aliasSt4Q = 1747
     /// Real instr.: AARCH64_STNT1H_ZRI
-    case aliasStnt1H = 1744
+    case aliasStnt1H = 1748
     /// Real instr.: AARCH64_STNT1W_ZRI
-    case aliasStnt1W = 1745
+    case aliasStnt1W = 1749
     /// Real instr.: AARCH64_STNT1D_ZRI
-    case aliasStnt1D = 1746
+    case aliasStnt1D = 1750
     /// Real instr.: AARCH64_PRFH_PRI
-    case aliasPrfh = 1747
+    case aliasPrfh = 1751
     /// Real instr.: AARCH64_PRFW_PRI
-    case aliasPrfw = 1748
+    case aliasPrfw = 1752
     /// Real instr.: AARCH64_PRFD_PRI
-    case aliasPrfd = 1749
+    case aliasPrfd = 1753
     /// Real instr.: AARCH64_CNTH_XPiI
-    case aliasCnth = 1750
+    case aliasCnth = 1754
     /// Real instr.: AARCH64_CNTW_XPiI
-    case aliasCntw = 1751
+    case aliasCntw = 1755
     /// Real instr.: AARCH64_CNTD_XPiI
-    case aliasCntd = 1752
+    case aliasCntd = 1756
     /// Real instr.: AARCH64_DECB_XPiI
-    case aliasDecb = 1753
+    case aliasDecb = 1757
     /// Real instr.: AARCH64_INCH_XPiI
-    case aliasInch = 1754
+    case aliasInch = 1758
     /// Real instr.: AARCH64_DECH_XPiI
-    case aliasDech = 1755
+    case aliasDech = 1759
     /// Real instr.: AARCH64_INCW_XPiI
-    case aliasIncw = 1756
+    case aliasIncw = 1760
     /// Real instr.: AARCH64_DECW_XPiI
-    case aliasDecw = 1757
+    case aliasDecw = 1761
     /// Real instr.: AARCH64_INCD_XPiI
-    case aliasIncd = 1758
+    case aliasIncd = 1762
     /// Real instr.: AARCH64_DECD_XPiI
-    case aliasDecd = 1759
+    case aliasDecd = 1763
     /// Real instr.: AARCH64_SQDECB_XPiWdI
-    case aliasSqdecb = 1760
+    case aliasSqdecb = 1764
     /// Real instr.: AARCH64_UQDECB_WPiI
-    case aliasUqdecb = 1761
+    case aliasUqdecb = 1765
     /// Real instr.: AARCH64_UQINCH_WPiI
-    case aliasUqinch = 1762
+    case aliasUqinch = 1766
     /// Real instr.: AARCH64_SQDECH_XPiWdI
-    case aliasSqdech = 1763
+    case aliasSqdech = 1767
     /// Real instr.: AARCH64_UQDECH_WPiI
-    case aliasUqdech = 1764
+    case aliasUqdech = 1768
     /// Real instr.: AARCH64_SQINCW_XPiWdI
-    case aliasSqincw = 1765
+    case aliasSqincw = 1769
     /// Real instr.: AARCH64_UQINCW_WPiI
-    case aliasUqincw = 1766
+    case aliasUqincw = 1770
     /// Real instr.: AARCH64_SQDECW_XPiWdI
-    case aliasSqdecw = 1767
+    case aliasSqdecw = 1771
     /// Real instr.: AARCH64_UQDECW_WPiI
-    case aliasUqdecw = 1768
+    case aliasUqdecw = 1772
     /// Real instr.: AARCH64_SQINCD_XPiWdI
-    case aliasSqincd = 1769
+    case aliasSqincd = 1773
     /// Real instr.: AARCH64_UQINCD_WPiI
-    case aliasUqincd = 1770
+    case aliasUqincd = 1774
     /// Real instr.: AARCH64_SQDECD_XPiWdI
-    case aliasSqdecd = 1771
+    case aliasSqdecd = 1775
     /// Real instr.: AARCH64_UQDECD_WPiI
-    case aliasUqdecd = 1772
+    case aliasUqdecd = 1776
     /// Real instr.: AARCH64_ORRS_PPzPP
-    case aliasMovs = 1773
+    case aliasMovs = 1777
     /// Real instr.: AARCH64_EOR_PPzPP
-    case aliasNot = 1774
+    case aliasNot = 1778
     /// Real instr.: AARCH64_EORS_PPzPP
-    case aliasNots = 1775
+    case aliasNots = 1779
     /// Real instr.: AARCH64_LD1RO_H_IMM
-    case aliasLd1Roh = 1776
+    case aliasLd1Roh = 1780
     /// Real instr.: AARCH64_LD1RO_W_IMM
-    case aliasLd1Row = 1777
+    case aliasLd1Row = 1781
     /// Real instr.: AARCH64_LD1RO_D_IMM
-    case aliasLd1Rod = 1778
+    case aliasLd1Rod = 1782
     /// Real instr.: AARCH64_BCAX_ZZZZ
-    case aliasBcax = 1779
+    case aliasBcax = 1783
     /// Real instr.: AARCH64_BSL_ZZZZ
-    case aliasBsl = 1780
+    case aliasBsl = 1784
     /// Real instr.: AARCH64_BSL1N_ZZZZ
-    case aliasBsl1N = 1781
+    case aliasBsl1N = 1785
     /// Real instr.: AARCH64_BSL2N_ZZZZ
-    case aliasBsl2N = 1782
+    case aliasBsl2N = 1786
     /// Real instr.: AARCH64_NBSL_ZZZZ
-    case aliasNbsl = 1783
+    case aliasNbsl = 1787
     /// Real instr.: AARCH64_LDNT1SH_ZZR_S_REAL
-    case aliasLdnt1Sh = 1784
+    case aliasLdnt1Sh = 1788
     /// Real instr.: AARCH64_LDNT1SW_ZZR_D_REAL
-    case aliasLdnt1Sw = 1785
+    case aliasLdnt1Sw = 1789
+    /// Real instr.: AARCH64_TCHANGEBrr
+    case aliasTchangeb = 1790
+    /// Real instr.: AARCH64_TCHANGEFrr
+    case aliasTchangef = 1791
+    /// Real instr.: AARCH64_TENTER
+    case aliasTenter = 1792
+    /// Real instr.: AARCH64_TEXIT
+    case aliasTexit = 1793
     /// Hardcoded in LLVM printer
-    case aliasCfp = 1786
-    case aliasDvp = 1787
-    case aliasCosp = 1788
-    case aliasCpp = 1789
-    case aliasIc = 1790
-    case aliasDc = 1791
-    case aliasAt = 1792
-    case aliasTlbi = 1793
-    case aliasTlbip = 1794
-    case aliasRprfm = 1795
-    case aliasLsl = 1796
-    case aliasSbfx = 1797
-    case aliasUbfx = 1798
-    case aliasSbfiz = 1799
-    case aliasUbfiz = 1800
-    case aliasBfc = 1801
-    case aliasBfi = 1802
-    case aliasBfxil = 1803
-    case aliasEnd = 1804
+    case aliasCfp = 1794
+    case aliasDvp = 1795
+    case aliasCosp = 1796
+    case aliasCpp = 1797
+    case aliasIc = 1798
+    case aliasDc = 1799
+    case aliasAt = 1800
+    case aliasTlbi = 1801
+    case aliasTlbip = 1802
+    case aliasRprfm = 1803
+    case aliasLsl = 1804
+    case aliasSbfx = 1805
+    case aliasUbfx = 1806
+    case aliasSbfiz = 1807
+    case aliasUbfiz = 1808
+    case aliasBfc = 1809
+    case aliasBfi = 1810
+    case aliasBfxil = 1811
+    case aliasEnd = 1812
 }
 
 public enum AArch64Isb: UInt32, Sendable {
@@ -2600,6 +2612,7 @@ public enum AArch64Op: UInt32, Sendable {
     case sysimm = 42
     case sysalias = 43
     case pred = 44
+    case tindex = 45
     /// = CS_OP_MEM (Memory operand).
     case mem = 128
     /// Register which references memory.
@@ -4670,6 +4683,11 @@ public enum AArch64Sysreg: UInt32, Sendable {
     case cntpsCvalEl1 = 65298
     case cpmIoaccCtlEl3 = 65424
     case ending = 65535
+}
+
+public enum AArch64Tindex: UInt32, Sendable {
+    case nb = 1
+    case ending = 2
 }
 
 /// end namespace AArch64CC

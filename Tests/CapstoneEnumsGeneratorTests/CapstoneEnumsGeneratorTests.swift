@@ -30,6 +30,21 @@ private func generatorExecutable() -> URL {
 
 private final class TestBundleMarker {}
 
+/// What the generator writes for an `arm.h` holding `header` alone.
+private func generatedArmEnums(from header: String) throws -> String {
+    let fileManager = FileManager.default
+    let temporaryDirectory = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let includeDirectory = temporaryDirectory.appendingPathComponent("include", isDirectory: true)
+    let outputDirectory = temporaryDirectory.appendingPathComponent("output", isDirectory: true)
+    try fileManager.createDirectory(at: includeDirectory, withIntermediateDirectories: true)
+    try fileManager.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+    try writeMinimalCapstoneHeader(to: includeDirectory)
+    try header.write(to: includeDirectory.appendingPathComponent("arm.h"), atomically: true, encoding: .utf8)
+
+    try CapstoneEnumsGenerator().generate(input: includeDirectory, output: outputDirectory)
+    return try String(contentsOf: outputDirectory.appendingPathComponent("ArmEnums.swift"), encoding: .utf8)
+}
+
 @Suite struct CapstoneEnumsGeneratorTests {
     /// The command line is the generator's interface, so it is driven as a process.
     /// A mistyped option has to stop it before it writes anything: ignored, `--chek`
@@ -88,6 +103,37 @@ private final class TestBundleMarker {}
         // ARM_TEST_FOO_ALIAS = ARM_TEST_FOO: an alias is a value of the enum, the
         // case it names, not a bare integer that compares with nothing.
         #expect(contents.contains("public static let fooAlias: ArmTest = .foo"))
+    }
+
+    /// `cs_detail.groups` is an array of `uint8_t` and one C enum numbers every
+    /// group, so with 255 of them only the end marker, never stored, goes past it.
+    @Test func groupEndMarkerPastTheStorageIsLeftOut() throws {
+        let contents = try generatedArmEnums(from: """
+        typedef enum arm_insn_group {
+            ARM_GRP_INVALID = 0,
+            ARM_GRP_JUMP = 1,
+            ARM_GRP_LAST = 255,
+            ARM_GRP_ENDING
+        } arm_insn_group;
+        """)
+
+        #expect(contents.contains("public enum ArmGrp: UInt8"))
+        #expect(contents.contains("case last = 255"))
+        #expect(!contents.contains("ending"))
+    }
+
+    /// A group past the storage would be read back as another one, so nothing is
+    /// generated until the storage is widened.
+    @Test func groupPastTheStorageStopsTheGeneration() throws {
+        #expect(throws: GenerationError.self) {
+            try generatedArmEnums(from: """
+            typedef enum arm_insn_group {
+                ARM_GRP_INVALID = 0,
+                ARM_FEATURE_LAST = 256,
+                ARM_GRP_ENDING
+            } arm_insn_group;
+            """)
+        }
     }
 
     @Test func detectsOptionSetStyleBitmasks() throws {

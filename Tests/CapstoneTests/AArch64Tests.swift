@@ -74,6 +74,8 @@ struct AArch64Tests {
         ([0xBF, 0x3B, 0x03, 0xD5], .sysalias, "dataBarrier"),
         // at s1e2r, x0
         ([0x00, 0x78, 0x0C, 0xD5], .sysalias, "at"),
+        // tchangef x1, #3, nb
+        ([0x61, 0x00, 0x92, 0xD5], .sysalias, "tIndexHint(Capstone.AArch64Tindex.nb)"),
     ])
     func systemOperands(bytes: [UInt8], operandType: AArch64Op, expectedCase: String) throws {
         let operands = try withFirstInstruction(bytes) { $0.operands }
@@ -85,6 +87,24 @@ struct AArch64Tests {
             described.hasPrefix(expectedCase),
             "expected a \(expectedCase) value, got \(described)"
         )
+    }
+
+    /// The generated identifiers have to match the engine they are built against:
+    /// a new instruction renumbers every one after it.
+    @Test("the TIndex instructions decode, with the hint only where it is set", arguments: [
+        ([0x40, 0x00, 0x90, 0xD5] as [UInt8], AArch64Ins.tchangef, "tchangef", "x0, #2", 2),
+        ([0x00, 0x00, 0x94, 0xD5], .tchangeb, "tchangeb", "x0, #0", 2),
+        ([0x20, 0x00, 0x86, 0xD5], .tchangeb, "tchangeb", "x0, x1, nb", 3),
+        ([0x00, 0x00, 0xE0, 0xD4], .tenter, "tenter", "#0", 1),
+        ([0xE0, 0x03, 0xFF, 0xD6], .texit, "texit", "", 0),
+    ])
+    func tIndexInstructions(bytes: [UInt8], identifier: AArch64Ins, mnemonic: String, operandsText: String, operandCount: Int) throws {
+        try withFirstInstruction(bytes) { decoded in
+            #expect(decoded.identifier == identifier)
+            #expect(decoded.mnemonic == mnemonic)
+            #expect(decoded.operandsText == operandsText)
+            #expect(decoded.operands.count == operandCount)
+        }
     }
 
     @Test("mrs exposes its system register through the convenience accessor")

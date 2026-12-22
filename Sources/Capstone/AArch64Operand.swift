@@ -196,6 +196,8 @@ extension AArch64 {
                 case processorState1(AArch64Pstateimm01)
                 case psb(AArch64Psb)
                 case branchTargetIdentification(AArch64Bti)
+                /// The `nb` hint of `tchangeb`, `tchangef`, `tenter` and `texit`.
+                case tIndexHint(AArch64Tindex)
                 case svePredicatePattern(AArch64Svepredpat)
                 case sveVectorLengthSpecifier(AArch64Sveveclenspecifier)
                 /// capstone writes the undecoded encoding into the union's
@@ -237,6 +239,7 @@ extension AArch64 {
                     return decode(unsafe systemOperand.alias.pstateimm0_1, AArch64Pstateimm01.self, Value.processorState1)
                 case .psb: return decode(unsafe systemOperand.alias.psb, AArch64Psb.self, Value.psb)
                 case .bti: return decode(unsafe systemOperand.alias.bti, AArch64Bti.self, Value.branchTargetIdentification)
+                case .tindex: return decode(unsafe systemOperand.alias.tindex, AArch64Tindex.self, Value.tIndexHint)
                 case .svepredpat:
                     return decode(unsafe systemOperand.alias.svepredpat, AArch64Svepredpat.self, Value.svePredicatePattern)
                 case .sveveclenspecifier:

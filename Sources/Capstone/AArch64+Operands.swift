@@ -96,10 +96,11 @@ public extension AArch64.Operand {
     /// - `svepredpat`: Only ever a sysop sub_type; read via systemOperand.
     /// - `sveprfm`: Only ever a sysop sub_type; read via systemOperand.
     /// - `sveveclenspecifier`: Only ever a sysop sub_type; read via systemOperand.
+    /// - `tindex`: Only ever a sysop sub_type; read via systemOperand.
     /// - `tlbi`: Only ever a sysop sub_type; read via systemOperand.
     /// - `tsb`: Only ever a sysop sub_type; read via systemOperand.
     internal static let unexposedOperandTypes: Set<AArch64Op> = [
-        .at, .bti, .db, .dbnxs, .dc, .exactfpimm, .ic, .invalid, .isb, .memImm, .memReg, .prfm, .psb, .pstateimm01, .pstateimm015, .regMrs, .regMsr, .rprfm, .svcr, .svepredpat, .sveprfm, .sveveclenspecifier, .tlbi, .tsb,
+        .at, .bti, .db, .dbnxs, .dc, .exactfpimm, .ic, .invalid, .isb, .memImm, .memReg, .prfm, .psb, .pstateimm01, .pstateimm015, .regMrs, .regMsr, .rprfm, .svcr, .svepredpat, .sveprfm, .sveveclenspecifier, .tindex, .tlbi, .tsb,
     ]
 }
 #endif

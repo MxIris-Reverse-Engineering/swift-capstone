@@ -27,11 +27,16 @@ public enum GenerationError: Error, CustomStringConvertible {
     /// Two constants of one enum map to the same Swift name even with their
     /// underscores kept. Generating both would not compile.
     case conflictingCaseName(constant: String, swiftName: String)
+    /// An instruction group that `cs_detail.groups`, an array of `uint8_t`, cannot
+    /// hold: the engine would report it as another group.
+    case groupOutOfRange(constant: String, value: Int64)
 
     public var description: String {
         switch self {
         case .missingHeader(let name):
             return "capstone header not found: \(name)"
+        case .groupOutOfRange(let constant, let value):
+            return "\(constant) = \(value) does not fit cs_detail.groups, an array of uint8_t"
         case .architectureEnumNotFound:
             return "cs_arch enum not found in capstone.h"
         case .unconfiguredArchitectures(let names):
@@ -321,6 +326,7 @@ private extension CapstoneEnumsGenerator {
                           "pstateimm01": "Only ever a sysop sub_type; read via systemOperand.",
                           "psb": "Only ever a sysop sub_type; read via systemOperand.",
                           "bti": "Only ever a sysop sub_type; read via systemOperand.",
+                          "tindex": "Only ever a sysop sub_type; read via systemOperand.",
                           "svepredpat": "Only ever a sysop sub_type; read via systemOperand.",
                           "sveveclenspecifier": "Only ever a sysop sub_type; read via systemOperand.",
                           "tlbi": "Only ever a sysop sub_type; read via systemOperand.",
@@ -586,6 +592,9 @@ private extension CapstoneEnumsGenerator {
             return []
         }
 
+        let groupPrefix = configuration.cPrefix + "_GRP_"
+        let declaresGroups = constants.contains { $0.description.hasPrefix(groupPrefix) }
+
         var groupedCases = [String: (cases: [ParsedEnum.Case], namesByValue: [Int64: String], usedNames: Set<String>)]()
 
         for constant in constants {
@@ -600,6 +609,15 @@ private extension CapstoneEnumsGenerator {
             }
 
             guard let fragment = nameFragment(from: constantName, prefix: chosenPrefix) else { continue }
+            // Every group shares one C enum, features included, and its end marker
+            // follows the last of them. Never stored, the marker may lie past what
+            // `groups` can hold; a group may not.
+            if declaresGroups, Int64(constant.value) > Int64(UInt8.max) {
+                guard constantName == groupPrefix + "ENDING" else {
+                    throw GenerationError.groupOutOfRange(constant: constantName, value: Int64(constant.value))
+                }
+                continue
+            }
 
             var entry = groupedCases[chosenPrefix] ?? ([], [:], [])
             let swiftCaseName = try caseName(for: fragment, constant: constantName, avoiding: entry.usedNames)

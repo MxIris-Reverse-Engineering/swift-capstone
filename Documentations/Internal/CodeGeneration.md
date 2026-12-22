@@ -98,6 +98,10 @@ sh.h 把 `///<` 写成了 `/// <=`，每条注释都挂到了后一个常量上�
 枚举的值是从 `cs_detail` 的数组里读出来的，`regs_read` / `regs_write` 是 `uint16_t`，`groups` 是 `uint8_t`；
 让原始值类型和存储类型一致，读出来就能直接转换。
 
+架构特性（`…_FEATURE_…`）与分组共用一个 C 枚举，一起编号。AArch64 加上 FEAT_S1POE2 与 FEAT_TEV 后正好用满
+255，结尾标记 `AARCH64_GRP_ENDING` 是 256：它从不写进 `groups`，生成器略过它，所以没有 `AArch64Grp.ending`。
+除它之外的值超过 255 时，生成会报错停下：这样的分组写进 `groups` 会变成另一个分组，要先在 capstone 里加宽存储。
+
 ### 架构表从 `cs_arch` 生成，不手写
 
 v6 重排了 `cs_arch`：SystemZ 从 6 挪到 2，Mips、X86、PowerPC、Sparc 各后移一位。手写的表如果只改名不改值，
