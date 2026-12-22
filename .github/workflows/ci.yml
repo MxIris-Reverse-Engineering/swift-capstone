@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # It would write to the global git configuration, which is /dev/null here.
+          set-safe-directory: false
       - run: swift --version
 
       # Each check runs whether or not the ones before it passed.

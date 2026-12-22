@@ -278,6 +278,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # It would write to the global git configuration, which is /dev/null here.
+          set-safe-directory: false
       - run: swift --version
 
       # Each check runs whether or not the ones before it passed.
@@ -357,7 +359,7 @@ Release note 写两句：`AArch64Reg` 能给出编号、位宽与完整寄存器
    - 依赖：步骤 3（否则「生成文件是否过期」一上来就报红）
    - 行为：一项失败不影响其余；任何一项非零退出就报红
    - 验收：五条命令先在本机用 Xcode 26.6 各跑一遍 → 退出码都是 0；推送 `next` 后 `gh run watch` → 五项全绿
-   - 证据：（完成）五条命令在本机 Xcode 26.6 上退出码都是 0；推送 `next` 后五项在 MacBook 的 runner 上全绿，其中一项重试过一次
+   - 证据：（完成）五条命令在本机 Xcode 26.6 上退出码都是 0；推送 `next` 后五项在 MacBook 的 runner 上全绿；合成一个任务后一次通过，整轮 1 分 37 秒
 
 C1. **检查点：整包可发版** —— 依赖：步骤 1–5
    - 验收：Xcode 27.2 与 26.6 各跑默认测试、`AARCH64,SH` 测试、全 trait 编译 → 退出码都是 0；27.2 下项目源码零警告；
@@ -391,7 +393,7 @@ C1. **检查点：整包可发版** —— 依赖：步骤 1–5
   和机器波动相当。
 - 重新生成时发现 sh.h 的注释原先整体错挂了一格，例如 `ShOpMem.regInd` 的说明写着 “Invalid”，一并去掉。
 
-CI：推送 `next` 触发的五项在 MacBook 的 runner 上全部通过。「全部架构编译」第一次没被接走，重试才过：MacBook 连 GitHub Actions 服务的请求偶尔挂满 100 秒，接任务超时就会被取消。PR 走的 GitHub 机器那条路没有验证，还没有 PR 触发过它。
+CI：推送 `next` 触发的五项在 MacBook 的 runner 上全部通过。「全部架构编译」第一次没被接走，重试才过：MacBook 连 GitHub Actions 服务的请求偶尔挂满 100 秒，接任务超时就会被取消。五项合成一个任务后一次通过，整轮 1 分 37 秒。PR 走的 GitHub 机器那条路没有验证，还没有 PR 触发过它。
 
 ## 后续项
 
