@@ -166,15 +166,10 @@ public enum Tms320c64xIns: UInt32, Sendable {
     case xpnd4 = 138
     /// Aliases
     case idle = 139
-    /// Aliases
     case mv = 140
-    /// Aliases
     case neg = 141
-    /// Aliases
     case not = 142
-    /// Aliases
     case swap2 = 143
-    /// Aliases
     case zero = 144
     /// <-- mark the end of the list of instructions
     case ending = 145
@@ -232,7 +227,6 @@ public enum Tms320c64xReg: UInt16, Sendable {
     case ilc = 12
     case irp = 13
     case isr = 14
-    /// Alias registers
     public static let ifr: Tms320c64xReg = .isr
     case istp = 15
     case itsr = 16

@@ -445,13 +445,14 @@ private extension CapstoneEnumsGenerator {
             commandLineArgs: args
         )
 
+        let headerLines = try lines(of: headerURL)
         var enums = [ParsedEnum]()
         var failure: (any Error)?
         translationUnit.visitChildren { cursor in
             guard let enumDecl = cursor as? EnumDecl else { return .continue }
             guard cursorIsInHeader(enumDecl, headerURL: headerURL) else { return .continue }
             do {
-                enums.append(contentsOf: try parseEnum(enumDecl, configuration: configuration))
+                enums.append(contentsOf: try parseEnum(enumDecl, headerLines: headerLines, configuration: configuration))
             } catch {
                 failure = error
                 return .abort
@@ -571,7 +572,11 @@ private extension CapstoneEnumsGenerator {
         return URL(fileURLWithPath: cursorFile).lastPathComponent == headerURL.lastPathComponent
     }
 
-    func parseEnum(_ enumDecl: EnumDecl, configuration: ArchitectureConfig) throws -> [ParsedEnum] {
+    func parseEnum(
+        _ enumDecl: EnumDecl,
+        headerLines: [Substring],
+        configuration: ArchitectureConfig
+    ) throws -> [ParsedEnum] {
         let constants = enumDecl.constants()
         guard !constants.isEmpty else { return [] }
 
@@ -600,13 +605,13 @@ private extension CapstoneEnumsGenerator {
             let swiftCaseName = try caseName(for: fragment, constant: constantName, avoiding: entry.usedNames)
             entry.usedNames.insert(swiftCaseName)
             let value = Int64(constant.value)
-            let brief = constant.briefComment ?? constant.rawComment
+            let comment = documentation(for: constant, in: headerLines)
 
             if let existing = entry.namesByValue[value] {
-                entry.cases.append(.init(name: swiftCaseName, rawValue: value, comment: brief, kind: .alias(target: existing)))
+                entry.cases.append(.init(name: swiftCaseName, rawValue: value, comment: comment, kind: .alias(target: existing)))
             } else {
                 entry.namesByValue[value] = swiftCaseName
-                entry.cases.append(.init(name: swiftCaseName, rawValue: value, comment: brief, kind: .standard))
+                entry.cases.append(.init(name: swiftCaseName, rawValue: value, comment: comment, kind: .standard))
             }
             groupedCases[chosenPrefix] = entry
         }
@@ -636,6 +641,50 @@ private extension CapstoneEnumsGenerator {
         }
 
         return parsedEnums
+    }
+
+    /// The lines of a header, the first at index 0, blank ones included.
+    func lines(of headerURL: URL) throws -> [Substring] {
+        try String(contentsOf: headerURL, encoding: .utf8)
+            .split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+    }
+
+    /// The comment that documents `constant`, or `nil` when it has none of its own.
+    ///
+    /// libclang gives a comment to every constant after it, up to the next comment:
+    /// it stops looking only at characters such as `;` and `{`, and nothing but commas
+    /// separates constants. So one counts as the constant's own only when it starts on
+    /// the line the constant ends on, or ends on the line above it.
+    func documentation(for constant: some Cursor, in headerLines: [Substring]) -> String? {
+        guard let rawComment = constant.rawComment else { return nil }
+        let commentLines = rawComment
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let firstLine = commentLines.first, let lastLine = commentLines.last else { return nil }
+
+        /// The header's line by its number, counted from 1 as libclang does.
+        func headerLine(_ number: Int) -> String {
+            guard headerLines.indices.contains(number - 1) else { return "" }
+            return headerLines[number - 1].trimmingCharacters(in: .whitespaces)
+        }
+        guard headerLine(constant.range.end.line).contains(firstLine)
+            || headerLine(constant.range.start.line - 1) == lastLine
+        else {
+            return nil
+        }
+
+        let texts = commentLines.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "/*!< ")) }
+        guard texts.contains(where: isGenerationMarker) else {
+            return constant.briefComment ?? rawComment
+        }
+        let documentation = texts.filter { !isGenerationMarker($0) }.joined(separator: " ")
+        return documentation.isEmpty ? nil : documentation
+    }
+
+    /// Whether a comment line only marks where the parts of capstone's headers that
+    /// are generated from LLVM begin and end.
+    func isGenerationMarker(_ commentText: String) -> Bool {
+        commentText.hasPrefix("generated content <") || commentText.hasPrefix("clang-format o")
     }
 
     func enumPrefix(from constant: String) -> String? {
@@ -889,6 +938,7 @@ private extension CapstoneEnumsGenerator {
 
         let translationUnit = try TranslationUnit(filename: headerURL.path, commandLineArgs: args)
 
+        let headerLines = try lines(of: headerURL)
         var architectures = [ParsedArchitecture]()
         translationUnit.visitChildren { cursor in
             guard let enumDecl = cursor as? EnumDecl else { return .continue }
@@ -906,7 +956,7 @@ private extension CapstoneEnumsGenerator {
                         cSuffix: suffix,
                         caseName: self.makeSwiftIdentifier(suffix, lowercaseFirst: true),
                         rawValue: Int64(constant.value),
-                        comment: constant.briefComment ?? constant.rawComment
+                        comment: self.documentation(for: constant, in: headerLines)
                     )
                 )
             }

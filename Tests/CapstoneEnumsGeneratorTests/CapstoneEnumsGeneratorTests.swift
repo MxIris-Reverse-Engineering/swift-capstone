@@ -185,6 +185,84 @@ private final class TestBundleMarker {}
         #expect(contents.contains("public static let aliasMrSame: ArmIns = .aliasMr_"))
     }
 
+    /// libclang gives a comment to every constant after it, up to the next comment,
+    /// because only commas separate them. A heading was repeated for its whole
+    /// section, the markers around the parts of a header generated from LLVM
+    /// documented thousands of constants, and in sh.h every comment sat on the
+    /// constant after its own.
+    @Test func commentDocumentsOnlyTheConstantNextToIt() throws {
+        let fileManager = FileManager.default
+        let tempDir = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let includeDir = tempDir.appendingPathComponent("include", isDirectory: true)
+        let outputDir = tempDir.appendingPathComponent("output", isDirectory: true)
+        try fileManager.createDirectory(at: includeDir, withIntermediateDirectories: true)
+        try writeMinimalCapstoneHeader(to: includeDir)
+
+        let header = """
+        typedef enum arm_reg {
+            // generated content <ArmGenCSRegEnum.inc> begin
+            // clang-format off
+
+            ARM_REG_INVALID = 0,
+            ARM_REG_A = 1,
+            ARM_REG_B = 2, ///< The second register.
+            ARM_REG_C = 3,
+
+            // Saved across calls.
+            ARM_REG_D = 4,
+            ARM_REG_E = 5, // Not a documentation comment.
+            ARM_REG_F = 6,
+
+            /// Documentation on
+            /// two lines.
+            ARM_REG_G = 7,
+
+            // A note about the section, followed by a blank line.
+
+            ARM_REG_H =
+                8, ///< Lost: libclang does not look below the constant's first line.
+
+            // clang-format off
+            // Documentation below a marker.
+            ARM_REG_I = 9,
+            ARM_REG_J = 10,
+            ARM_REG_K = 11, /// <= sh.h writes this for ///<; libclang gives it to the next constant.
+            ARM_REG_L = 12,
+            // clang-format on
+            // generated content <ArmGenCSRegEnum.inc> end
+            ARM_REG_ENDING,
+        } arm_reg;
+        """
+        try header.write(to: includeDir.appendingPathComponent("arm.h"), atomically: true, encoding: .utf8)
+
+        try CapstoneEnumsGenerator().generate(input: includeDir, output: outputDir)
+
+        let contents = try String(contentsOf: outputDir.appendingPathComponent("ArmEnums.swift"), encoding: .utf8)
+        #expect(contents.contains("""
+        public enum ArmReg: UInt16, Sendable {
+            case invalid = 0
+            case a = 1
+            /// The second register.
+            case b = 2
+            case c = 3
+            /// Saved across calls.
+            case d = 4
+            /// Not a documentation comment.
+            case e = 5
+            case f = 6
+            /// Documentation on two lines.
+            case g = 7
+            case h = 8
+            /// Documentation below a marker.
+            case i = 9
+            case j = 10
+            case k = 11
+            case l = 12
+            case ending = 13
+        }
+        """), "\(contents)")
+    }
+
     /// Models an upstream header rename, as v6 did with arm64.h: the files were
     /// generated, then the header they came from disappeared. Skipping the
     /// architecture leaves those files alone, so `--check` would call them current.

@@ -294,341 +294,178 @@ public enum HppaReg: UInt16, Sendable {
     case invalid = 0
     /// > General registers
     case gr0 = 1
-    /// > General registers
     case gr1 = 2
-    /// > General registers
     case gr2 = 3
-    /// > General registers
     case gr3 = 4
-    /// > General registers
     case gr4 = 5
-    /// > General registers
     case gr5 = 6
-    /// > General registers
     case gr6 = 7
-    /// > General registers
     case gr7 = 8
-    /// > General registers
     case gr8 = 9
-    /// > General registers
     case gr9 = 10
-    /// > General registers
     case gr10 = 11
-    /// > General registers
     case gr11 = 12
-    /// > General registers
     case gr12 = 13
-    /// > General registers
     case gr13 = 14
-    /// > General registers
     case gr14 = 15
-    /// > General registers
     case gr15 = 16
-    /// > General registers
     case gr16 = 17
-    /// > General registers
     case gr17 = 18
-    /// > General registers
     case gr18 = 19
-    /// > General registers
     case gr19 = 20
-    /// > General registers
     case gr20 = 21
-    /// > General registers
     case gr21 = 22
-    /// > General registers
     case gr22 = 23
-    /// > General registers
     case gr23 = 24
-    /// > General registers
     case gr24 = 25
-    /// > General registers
     case gr25 = 26
-    /// > General registers
     case gr26 = 27
-    /// > General registers
     case gr27 = 28
-    /// > General registers
     case gr28 = 29
-    /// > General registers
     case gr29 = 30
-    /// > General registers
     case gr30 = 31
-    /// > General registers
     case gr31 = 32
     /// > Floating-point registers
     case fpr0 = 33
-    /// > Floating-point registers
     case fpr1 = 34
-    /// > Floating-point registers
     case fpr2 = 35
-    /// > Floating-point registers
     case fpr3 = 36
-    /// > Floating-point registers
     case fpr4 = 37
-    /// > Floating-point registers
     case fpr5 = 38
-    /// > Floating-point registers
     case fpr6 = 39
-    /// > Floating-point registers
     case fpr7 = 40
-    /// > Floating-point registers
     case fpr8 = 41
-    /// > Floating-point registers
     case fpr9 = 42
-    /// > Floating-point registers
     case fpr10 = 43
-    /// > Floating-point registers
     case fpr11 = 44
-    /// > Floating-point registers
     case fpr12 = 45
-    /// > Floating-point registers
     case fpr13 = 46
-    /// > Floating-point registers
     case fpr14 = 47
-    /// > Floating-point registers
     case fpr15 = 48
-    /// > Floating-point registers
     case fpr16 = 49
-    /// > Floating-point registers
     case fpr17 = 50
-    /// > Floating-point registers
     case fpr18 = 51
-    /// > Floating-point registers
     case fpr19 = 52
-    /// > Floating-point registers
     case fpr20 = 53
-    /// > Floating-point registers
     case fpr21 = 54
-    /// > Floating-point registers
     case fpr22 = 55
-    /// > Floating-point registers
     case fpr23 = 56
-    /// > Floating-point registers
     case fpr24 = 57
-    /// > Floating-point registers
     case fpr25 = 58
-    /// > Floating-point registers
     case fpr26 = 59
-    /// > Floating-point registers
     case fpr27 = 60
-    /// > Floating-point registers
     case fpr28 = 61
-    /// > Floating-point registers
     case fpr29 = 62
-    /// > Floating-point registers
     case fpr30 = 63
-    /// > Floating-point registers
     case fpr31 = 64
     /// > Space registers
     case sr0 = 65
-    /// > Space registers
     case sr1 = 66
-    /// > Space registers
     case sr2 = 67
-    /// > Space registers
     case sr3 = 68
-    /// > Space registers
     case sr4 = 69
-    /// > Space registers
     case sr5 = 70
-    /// > Space registers
     case sr6 = 71
-    /// > Space registers
     case sr7 = 72
     /// > Control registers
     case cr0 = 73
-    /// > Control registers
     case cr1 = 74
-    /// > Control registers
     case cr2 = 75
-    /// > Control registers
     case cr3 = 76
-    /// > Control registers
     case cr4 = 77
-    /// > Control registers
     case cr5 = 78
-    /// > Control registers
     case cr6 = 79
-    /// > Control registers
     case cr7 = 80
-    /// > Control registers
     case cr8 = 81
-    /// > Control registers
     case cr9 = 82
-    /// > Control registers
     case cr10 = 83
-    /// > Control registers
     case cr11 = 84
-    /// > Control registers
     case cr12 = 85
-    /// > Control registers
     case cr13 = 86
-    /// > Control registers
     case cr14 = 87
-    /// > Control registers
     case cr15 = 88
-    /// > Control registers
     case cr16 = 89
-    /// > Control registers
     case cr17 = 90
-    /// > Control registers
     case cr18 = 91
-    /// > Control registers
     case cr19 = 92
-    /// > Control registers
     case cr20 = 93
-    /// > Control registers
     case cr21 = 94
-    /// > Control registers
     case cr22 = 95
-    /// > Control registers
     case cr23 = 96
-    /// > Control registers
     case cr24 = 97
-    /// > Control registers
     case cr25 = 98
-    /// > Control registers
     case cr26 = 99
-    /// > Control registers
     case cr27 = 100
-    /// > Control registers
     case cr28 = 101
-    /// > Control registers
     case cr29 = 102
-    /// > Control registers
     case cr30 = 103
-    /// > Control registers
     case cr31 = 104
     /// > Special floating point exception registers
     case fpe0 = 105
-    /// > Special floating point exception registers
     case fpe1 = 106
-    /// > Special floating point exception registers
     case fpe2 = 107
-    /// > Special floating point exception registers
     case fpe3 = 108
-    /// > Special floating point exception registers
     case fpe4 = 109
-    /// > Special floating point exception registers
     case fpe5 = 110
-    /// > Special floating point exception registers
     case fpe6 = 111
-    /// > Special floating point exception registers
     case fpe7 = 112
-    /// > Special floating point exception registers
     case fpe8 = 113
-    /// > Special floating point exception registers
     case fpe9 = 114
-    /// > Special floating point exception registers
     case fpe10 = 115
-    /// > Special floating point exception registers
     case fpe11 = 116
-    /// > Special floating point exception registers
     case fpe12 = 117
-    /// > Special floating point exception registers
     case fpe13 = 118
-    /// > Special floating point exception registers
     case fpe14 = 119
-    /// > Special floating point exception registers
     case fpe15 = 120
-    /// > Special floating point exception registers
     case fpe16 = 121
-    /// > Special floating point exception registers
     case fpe17 = 122
-    /// > Special floating point exception registers
     case fpe18 = 123
-    /// > Special floating point exception registers
     case fpe19 = 124
-    /// > Special floating point exception registers
     case fpe20 = 125
-    /// > Special floating point exception registers
     case fpe21 = 126
-    /// > Special floating point exception registers
     case fpe22 = 127
-    /// > Special floating point exception registers
     case fpe23 = 128
-    /// > Special floating point exception registers
     case fpe24 = 129
-    /// > Special floating point exception registers
     case fpe25 = 130
-    /// > Special floating point exception registers
     case fpe26 = 131
-    /// > Special floating point exception registers
     case fpe27 = 132
-    /// > Special floating point exception registers
     case fpe28 = 133
-    /// > Special floating point exception registers
     case fpe29 = 134
-    /// > Special floating point exception registers
     case fpe30 = 135
-    /// > Special floating point exception registers
     case fpe31 = 136
     /// > Single-precision floating point registers
     case spFpr0 = 137
-    /// > Single-precision floating point registers
     case spFpr1 = 138
-    /// > Single-precision floating point registers
     case spFpr2 = 139
-    /// > Single-precision floating point registers
     case spFpr3 = 140
-    /// > Single-precision floating point registers
     case spFpr4 = 141
-    /// > Single-precision floating point registers
     case spFpr5 = 142
-    /// > Single-precision floating point registers
     case spFpr6 = 143
-    /// > Single-precision floating point registers
     case spFpr7 = 144
-    /// > Single-precision floating point registers
     case spFpr8 = 145
-    /// > Single-precision floating point registers
     case spFpr9 = 146
-    /// > Single-precision floating point registers
     case spFpr10 = 147
-    /// > Single-precision floating point registers
     case spFpr11 = 148
-    /// > Single-precision floating point registers
     case spFpr12 = 149
-    /// > Single-precision floating point registers
     case spFpr13 = 150
-    /// > Single-precision floating point registers
     case spFpr14 = 151
-    /// > Single-precision floating point registers
     case spFpr15 = 152
-    /// > Single-precision floating point registers
     case spFpr16 = 153
-    /// > Single-precision floating point registers
     case spFpr17 = 154
-    /// > Single-precision floating point registers
     case spFpr18 = 155
-    /// > Single-precision floating point registers
     case spFpr19 = 156
-    /// > Single-precision floating point registers
     case spFpr20 = 157
-    /// > Single-precision floating point registers
     case spFpr21 = 158
-    /// > Single-precision floating point registers
     case spFpr22 = 159
-    /// > Single-precision floating point registers
     case spFpr23 = 160
-    /// > Single-precision floating point registers
     case spFpr24 = 161
-    /// > Single-precision floating point registers
     case spFpr25 = 162
-    /// > Single-precision floating point registers
     case spFpr26 = 163
-    /// > Single-precision floating point registers
     case spFpr27 = 164
-    /// > Single-precision floating point registers
     case spFpr28 = 165
-    /// > Single-precision floating point registers
     case spFpr29 = 166
-    /// > Single-precision floating point registers
     case spFpr30 = 167
-    /// > Single-precision floating point registers
     case spFpr31 = 168
-    /// > Single-precision floating point registers
     case ending = 169
 }
 

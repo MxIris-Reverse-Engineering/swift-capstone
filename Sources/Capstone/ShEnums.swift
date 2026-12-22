@@ -264,23 +264,14 @@ public enum ShOpDsp: UInt32, Sendable {
 
 public enum ShOpMem: UInt32, Sendable {
     case invalid = 0
-    /// <= Invalid
     case regInd = 1
-    /// <= Register indirect
     case regPost = 2
-    /// <= Register post increment
     case regPre = 3
-    /// <= Register pre decrement
     case regDisp = 4
-    /// <= displacement
     case regR0 = 5
-    /// <= R0 indexed
     case gbrDisp = 6
-    /// <= GBR based displacement
     case gbrR0 = 7
-    /// <= GBR based R0 indexed
     case pcr = 8
-    /// <= PC relative
     case tbrDisp = 9
 }
 

@@ -74,6 +74,17 @@ case：`public static let x29: AArch64Reg = .fp`、`public static let noneActive
 `operand.register == .x29` 这种写法根本写不出来。当时 9 个架构共有 87 个这样的常量；生成器测试和
 `AArch64Tests` 里按 aarch64.h 写的 SVE 条件码别名用例守着现在的行为。
 
+### 注释只归紧挨着它的常量
+
+生成器让 libclang 收普通注释（`-fparse-all-comments`），而 clang 找一个声明前面的注释时，只有中间出现 `;`、`{`、
+`}`、`#`、`@` 才停下。枚举常量之间只隔逗号，所以一段注释会挂到它后面的**每一个**常量上，直到出现下一段。
+7.1.0 之前的生成物因此有两万多行噪音：标出「这一段从 LLVM 生成」的标记行挂在几千个常量上，小节标题在整节里重复；
+sh.h 把 `///<` 写成了 `/// <=`，每条注释都挂到了后一个常量上，说明整体错一位。
+
+`documentation(for:in:)` 拿 libclang 给的注释和头文件原文比对，只有两种算常量自己的：注释从常量结束的那一行开始，
+或者结束在常量的上一行。标记行（`generated content <…>`、`clang-format on|off`）紧挨着也不要。规则的原则是宁可没有
+注释，也不要挂错。
+
 ### 生成的类型一律声明 `Sendable`
 
 生成的枚举、`OptionSet` 和 `Architecture` 只装原始值，不引用引擎句柄，所以都显式声明 `Sendable`。
@@ -175,12 +186,13 @@ Sources/Capstone/AArch64Operand.swift                        # 手写：AArch64.
   推导不出来的部分留在手写的 `Architecture.swift`。
 - **分发不再只靠 `fatalError`。** 按提案落地后，2026-10-17 的代码审查发现 `Capstone(arch:)` 会因此崩溃，改为
   初始化器抛错。7.0.0 起分发整个删除：没有封装的架构写不出 `Disassembler` 的类型参数。
-- **`--check` 没有接入 CI。** 仓库没有 CI，用法写在 README 与 AGENTS.md 里。
+- **`--check` 到 7.1.0 才接入 CI。** 提案落地时仓库没有 CI；现在 `.github/workflows/ci.yml` 每次推送都跑它。
 
 ## 验证
 
 - `Tests/CapstoneEnumsGeneratorTests/CapstoneEnumsGeneratorTests.swift`：枚举解析、按位标志识别成 `OptionSet`、
-  宏常量组、只差下划线的常量得到不同的名字、别名常量是枚举类型，以及「头文件消失后 `--check` 必须失败」。
+  宏常量组、只差下划线的常量得到不同的名字、别名常量是枚举类型、注释只归紧挨着的常量，以及「头文件消失后
+  `--check` 必须失败」。
   命令行用例把构建出的 `capstone-enums-generator` 当子进程运行，断言拼错的参数让它非零退出且一个文件都不写；
   测试 target 因此依赖这个可执行 target。别名与命令行两条用例都在修复前确认过会失败。
 - 全部 trait：`swift build --enable-all-traits --build-tests` 要能编过，即所有架构的生成枚举都合法；2026-10-17
@@ -201,6 +213,8 @@ Sources/Capstone/AArch64Operand.swift                        # 手写：AArch64.
   实际更窄时不会有任何提示。
 - **只有 AArch64 有操作数配置。** 其他架构只有生成的枚举，没有操作数访问器；v5 时代的手写封装随 7.0.0 删除，
   所以打开它们的 trait 能编过，只是没有可用来解码的 Swift 类型。
+- **少数注释丢了。** libclang 不认的两种写法拿不到注释：值换行写的常量后面的行尾注释（目前只出现在不生成的枚举里），
+  以及 sh.h 的 `/// <=`（十来条）。以前后者是错挂到下一个常量上。
 - **上游新增的架构只有警告。** `cs_arch` 里有、配置里没有的架构，生成器打印警告后继续，不中止。
 
 ## 后续工作
