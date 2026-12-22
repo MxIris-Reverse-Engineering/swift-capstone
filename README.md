@@ -177,10 +177,10 @@ anything, add `--check`:
 swift package plugin generate-enums --check
 ```
 
-It exits non-zero when a generated file is out of date, and CI runs it on every
-push: a stale generated file is indistinguishable from a hand-written one by
-inspection. Running the generator directly does the same without the plugin's
-permission prompt:
+It exits non-zero when a generated file is out of date, and CI runs it for `main`,
+`next` and pull requests to them: a stale generated file is indistinguishable from
+a hand-written one by inspection. Running the generator directly does the same
+without the plugin's permission prompt:
 
 ```sh
 swift run capstone-enums-generator \

@@ -186,7 +186,8 @@ Sources/Capstone/AArch64Operand.swift                        # 手写：AArch64.
   推导不出来的部分留在手写的 `Architecture.swift`。
 - **分发不再只靠 `fatalError`。** 按提案落地后，2026-10-17 的代码审查发现 `Capstone(arch:)` 会因此崩溃，改为
   初始化器抛错。7.0.0 起分发整个删除：没有封装的架构写不出 `Disassembler` 的类型参数。
-- **`--check` 到 7.1.0 才接入 CI。** 提案落地时仓库没有 CI；现在 `.github/workflows/ci.yml` 每次推送都跑它。
+- **`--check` 到 7.1.0 才接入 CI。** 提案落地时仓库没有 CI；现在 `.github/workflows/ci.yml` 在推送或提 PR 到
+  `main`、`next` 时跑它。
 
 ## 验证
 
@@ -214,7 +215,10 @@ Sources/Capstone/AArch64Operand.swift                        # 手写：AArch64.
 - **只有 AArch64 有操作数配置。** 其他架构只有生成的枚举，没有操作数访问器；v5 时代的手写封装随 7.0.0 删除，
   所以打开它们的 trait 能编过，只是没有可用来解码的 Swift 类型。
 - **少数注释丢了。** libclang 不认的两种写法拿不到注释：值换行写的常量后面的行尾注释（目前只出现在不生成的枚举里），
-  以及 sh.h 的 `/// <=`（十来条）。以前后者是错挂到下一个常量上。
+  以及写在常量同一行、却用 `///` 而不是 `///<` 的注释（sh.h 的 `/// <=` 十来条，m680x.h 一条）。后者 libclang 算给
+  下一个常量，7.1.0 之前就那样错挂着。
+- **一处注释多带了一句。** bpf.h 把小节标题写成 `///< Packet data access`，libclang 把它并进上一个常量的行尾注释，见
+  [已裁决清单](ReviewVerdicts.md)。
 - **上游新增的架构只有警告。** `cs_arch` 里有、配置里没有的架构，生成器打印警告后继续，不中止。
 
 ## 后续工作
