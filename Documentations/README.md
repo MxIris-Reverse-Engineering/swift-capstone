@@ -30,3 +30,9 @@ swift-capstone 的项目文档。每新增或重命名一份文档，都要在�
 | [实现说明：代码生成](Internal/CodeGeneration.md) | 生成器生成什么、语义配置怎么写、各类报错的含义、适配下一个架构的步骤，以及与提案 0001 的差异 |
 | [与 otool 整镜像对拍](Internal/OtoolAgreement.md) | 按需运行的 `OtoolAgreementTests` 怎么跑、样本、规整规则与差异类别、Capstone 在 detail 里放地址的位置，以及一次实跑的结果 |
 | [代码审查已裁决清单](Internal/ReviewVerdicts.md) | 审查中判为误报、不修或推迟的发现及理由；每次审查先对照它 |
+
+## Reviews
+
+| 文档 | 一句话 |
+|------|--------|
+| [代码库体检账本](Reviews/CodebaseAudits/README.md) | 各轮全仓体检的模块表、规则计数与运行记录；每轮的报告由它索引，不在这里逐份登记 |
