@@ -132,9 +132,13 @@ let package = Package(
                 isRelative: true,
                 traits: capstoneTraits,
             ),
+            // Exactly the version the enums under Sources/Capstone were generated from.
+            // capstone numbers instructions and registers in header order, and a patch
+            // release that adds one moves every number after it: built with another
+            // version, this package names the wrong instructions without any error.
             remote: .package(
                 url: "https://github.com/MxIris-Reverse-Engineering/capstone",
-                from: "6.0.102",
+                exact: "6.0.102",
                 traits: capstoneTraits,
             ),
         ),

@@ -148,6 +148,18 @@ struct InstructionInformationTests {
         #expect(operands.dropLast().last?.memory?.displacement == 0)
     }
 
+    /// `zip` is the last real instruction in aarch64.h and `bfxil` the last alias, so
+    /// one added anywhere before them moves their numbers. The generated enums hold
+    /// the numbers of one capstone version; built with another, they name the wrong
+    /// instructions without any error.
+    @Test("instructions are numbered as in the capstone the enums come from")
+    func instructionNumbering() throws {
+        // zip { z0.q, z1.q }, z0.q, z0.q
+        #expect(try withFirstInstruction([0x00, 0xD4, 0x20, 0xC1]) { $0.identifier } == .zip)
+        // bfxil x0, x1, #8, #4
+        #expect(try withFirstInstruction([0x20, 0x2C, 0x48, 0xB3]) { $0.alias } == .aliasBfxil)
+    }
+
     /// Apple's AMX instructions sit in encoding space the architecture leaves
     /// unallocated, laid out as `0x00201000 | operation << 5 | operand`; operation 0
     /// is `ldx`, its operand a general-purpose register.

@@ -26,9 +26,14 @@ adapted one at a time; see the [evolution proposals](Documentations/Evolutions/R
 
 | swift-capstone | capstone | Swift |
 |----------------|----------|-------|
-| 7.1 or later | 6.0, from the [MxIris fork](https://github.com/MxIris-Reverse-Engineering/capstone), 6.0.102 or later | 6.2 or later |
+| 7.1 | 6.0, from the [MxIris fork](https://github.com/MxIris-Reverse-Engineering/capstone), 6.0.102 only | 6.2 or later |
 | 7.0 | 6.0, from the MxIris fork, 6.0.101 only: 6.0.102 numbers the instructions differently | 6.2 or later |
 | 6.x | 6.0, from the MxIris fork, 6.0.100 or 6.0.101 (6.0.101 from 6.1) | 6.2 or later |
+
+capstone numbers its instructions in header order, so a version of swift-capstone
+names them correctly only with the capstone version it was generated from. Releases
+after 7.1.0 pin that version in their manifest. Earlier ones accept any later 6.x:
+with 7.0 or 6.x, pin capstone in your own package to the version in the table.
 
 Version 7 replaced the class-based API of version 6. To move code over, see
 [Migrating from Version 6](Sources/Capstone/Capstone.docc/MigratingFromVersion6.md).

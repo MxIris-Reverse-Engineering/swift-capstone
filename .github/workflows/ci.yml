@@ -54,8 +54,8 @@ jobs:
       - name: Every architecture compiles
         if: ${{ !cancelled() }}
         run: swift build --enable-all-traits --build-tests
-      # Package.resolved is not checked in, so this checks against the newest capstone the
-      # manifest allows, and fails when its headers have moved on.
+      # The manifest pins one capstone version, so this fails when the pin was raised, or the
+      # generator changed, without generating the files again.
       - name: Generated files are current
         if: ${{ !cancelled() }}
         run: |

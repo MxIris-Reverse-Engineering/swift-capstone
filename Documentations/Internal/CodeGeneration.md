@@ -121,6 +121,23 @@ v6 重排了 `cs_arch`：SystemZ 从 6 挪到 2，Mips、X86、PowerPC、Sparc �
 - capstone.h 没有声明的架构，头文件有就处理，没有就跳过。生成器的测试夹具依赖这一点：它们只提供一个最小的
   capstone.h 和一个架构头文件。
 
+### capstone 的版本用 `exact:` 钉死
+
+capstone 的指令、寄存器等按头文件里的先后编号，中间插入一个，后面的全部顺移。生成的枚举记的是某一个版本的编号，
+配上编号不同的 capstone，`identifier` 会安静地给出别的指令，编译和运行都不报错。补丁版本也会这样：6.0.102 插入
+`tchangeb` 等四条指令，`tcommit` 从 1252 变成 1254，`udf` 从 1284 变成 1288。
+
+7.1.0 及之前的清单写 `from:`，已发布的 6.x 与 7.0.0 因此都能解析到编号对不上的 6.0.102。7.1.0 之后改成 `exact:`。
+`EngineVersion` 帮不上忙：capstone 只报主次版本号，这几个补丁版本都是 `6.0`。`InstructionInformationTests` 用枚举里
+最后一条真实指令 `zip` 和最后一个别名 `bfxil` 守着编号；7.0.0 的枚举配 6.0.102 时它会失败。
+
+代价是 capstone 每发一个版本，本包都要跟着发一个。升级的步骤，前三步放进同一个提交：
+
+1. 改 `Package.swift` 里 `exact:` 的版本，运行 `swift package update`。
+2. `swift package plugin generate-enums` 重新生成。
+3. 更新 README 的版本对应表；枚举末尾换了指令或别名时，更新上面那条测试。
+4. 按 [与 otool 整镜像对拍](OtoolAgreement.md#升级-capstone-之后)复跑对拍。
+
 ### 插件从依赖里找头文件
 
 `swift package plugin generate-enums` 不传 `--include` 时，从插件上下文里找名为 `capstone` 的依赖，用它的
