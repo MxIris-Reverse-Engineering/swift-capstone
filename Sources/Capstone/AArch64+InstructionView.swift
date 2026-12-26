@@ -88,9 +88,17 @@ extension InstructionView where Architecture == AArch64 {
     /// For an instruction that writes back its base register, whether it does so
     /// after the access (`[x1], #8`) rather than before it (`[x1, #8]!`).
     ///
-    /// Only meaningful when `writesBackBaseRegister` is `true`.
+    /// Only meaningful when `writesBackBaseRegister` is `true`. The memory operand's
+    /// `displacement` is then the step added to the base register, with two
+    /// exceptions where it is 0: a step in a register, `[x0], x1`, is the operand
+    /// after the memory operand, and the fixed step of `ldapr` and `ldiapp`,
+    /// `[x1], #8`, is only in `operandsText`.
     public var isPostIndex: Bool {
-        unsafe details?.pointee.aarch64.post_index ?? false
+        guard let details = unsafe details else {
+            return false
+        }
+        return unsafe details.pointee.aarch64.post_index
+            || (details.pointee.writeback && printsPostIndexedAccess)
     }
 
     /// Whether the instruction writes the updated address back into the base
@@ -98,14 +106,30 @@ extension InstructionView where Architecture == AArch64 {
     /// as in `[x1], #8`.
     ///
     /// capstone's own `writeback` flag is not this: it is set whenever an operand is
-    /// tied to another, which `movk`, `bfi` and `cas` also have. Post-indexing comes
-    /// from capstone's details; pre-indexing has no field of its own and is read off
-    /// the printed operands, where `]!` marks it and nothing else.
+    /// tied to another, which `movk`, `bfi` and `cas` also have. Pre-indexing has no
+    /// field of its own and is read off the printed operands, where `]!` marks it and
+    /// nothing else.
     public var writesBackBaseRegister: Bool {
         guard let details = unsafe details, unsafe details.pointee.writeback else {
             return false
         }
-        return unsafe details.pointee.aarch64.post_index || operandsText.contains("]!")
+        return isPostIndex || operandsText.contains("]!")
+    }
+
+    /// Whether the printed operands have the shape only a post-indexed access has:
+    /// brackets around nothing but the base register, and the step after them.
+    ///
+    /// capstone's `post_index` misses steps in a register, steps that are fixed text,
+    /// and negative steps printed as unsigned numbers. Other brackets with an operand
+    /// after them hold the index of a vector element, `v0.s[1], w1`, which starts with
+    /// a digit, or the slice of a matrix, `za.d[w8, 0], …`, which has a comma.
+    private var printsPostIndexedAccess: Bool {
+        operandsText.split(separator: "[", omittingEmptySubsequences: false).dropFirst().contains { text in
+            guard let end = text.firstIndex(of: "]"), text[end...].hasPrefix("], ") else {
+                return false
+            }
+            return text.first?.isNumber == false && !text[..<end].contains(",")
+        }
     }
 
     /// Registers the instruction reads without naming them as operands, such as

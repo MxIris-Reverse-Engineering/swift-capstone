@@ -42,7 +42,8 @@
   也为真，只是它们没有访存操作数，不会多报寄存器。
 - **理由**：影响面小，只涉及 `cas` 这一族原子指令的读写寄存器列表，两个下游都不靠它判断基址写回。要修对，就得让
   capstone 区分「基址写回」和「一般的绑定操作数」，这是上游该定的语义；在 fork 里单方面改会与上游分叉，理由与
-  上面 `mode` / `syntax` 那条相同。封装层自己的 `writesBackBaseRegister` 不依赖这份列表，已经给出正确结果。
+  上面 `mode` / `syntax` 那条相同。封装层自己的 `writesBackBaseRegister` 不依赖这份列表，对 `cas` 给出正确结果
+  （它对后变址访存的漏判是另一个问题，2026-12-26 修好，见[实现说明](Disassembler.md#后变址访存靠打印形式兜底)）。
 - **何时重新审视**：有调用方依赖 `cas` 一族的写寄存器列表，或上游改了 `writeback` 的语义时。
 
 ## `Architecture.instructionClass` / `registerType` / `instructionType` 在架构不可用时 trap

@@ -55,6 +55,17 @@ capstone 的 skipdata 路径不碰详情缓冲，数据条目的缓冲里是什�
 每次尝试解码前先清零，所以是空的；别的模块未必。视图对数据条目一律返回空：`details` 为 `nil`，标志为假，
 `identifier` / `alias` 为 `nil`。判断数据条目只能看 `id == 0`。
 
+### 后变址访存靠打印形式兜底
+
+capstone 的 `post_index` 会漏报：步长是寄存器（`ld1 { v0.16b }, [x0], x1`）、步长是写死的文本（`ldapr`、`ldiapp`），以及开了
+`unsignedImmediates` 后步长为负时，它都是假。根源在 `AArch64Mapping.c`：寄存器步长不置这个标志，其余情况靠拿位移拼出
+文本去匹配，拼不对就漏。`isPostIndex` 因此在 `writeback` 为真时再看打印形式：方括号里只有一个寄存器、后面跟着逗号，
+就是后变址。向量下标（`v0.s[1], w1`）以数字开头，矩阵切片（`za.d[w8, 0], …`）带逗号，都不会误判；capstone 在
+`tests/MC/AArch64` 里的全部用例中，只有访存指令的后变址形式印成这样。
+
+步长本身没有补：寄存器步长是内存操作数后面的那个操作数，`ldapr`、`ldiapp` 的固定步长只在文本里，两种情况下
+`displacement` 都是 0。调用方推进基址时不能只加 `displacement`。
+
 ### 读写寄存器的临时缓冲放在栈上
 
 `registersAccessed()` 要给 `cs_regs_access` 两块各 64 项的 `uint16_t` 缓冲，只在这一次调用里用。`decode` 给

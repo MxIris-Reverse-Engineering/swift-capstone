@@ -75,6 +75,12 @@ struct InstructionInformationTests {
         ([0x41, 0x7C, 0xA0, 0xC8], false),
         // bfi x0, x1, #8, #4
         ([0x20, 0x0C, 0x78, 0xB3], false),
+        // ld1 { v0.b }[9], [x0]
+        ([0x00, 0x04, 0x40, 0x4D], false),
+        // mov v20.s[0], w30
+        ([0xD4, 0x1F, 0x04, 0x4E], false),
+        // fmla za.d[w8, 0, vgx2], { z0.d, z1.d }, z0.d
+        ([0x00, 0x18, 0x60, 0xC1], false),
     ])
     func baseRegisterWriteBack(bytes: [UInt8], writesBack: Bool) throws {
         #expect(try withFirstInstruction(bytes) { $0.writesBackBaseRegister } == writesBack)
@@ -88,6 +94,58 @@ struct InstructionInformationTests {
     ])
     func postIndex(bytes: [UInt8], isPostIndex: Bool) throws {
         #expect(try withFirstInstruction(bytes) { $0.isPostIndex } == isPostIndex)
+    }
+
+    /// The step of a post-indexed access can be a register, and a few instructions
+    /// have a fixed step that only their text shows. Encodings and texts are
+    /// capstone's own cases in tests/MC/AArch64.
+    @Test("a post-indexed access writes back whatever its step is", arguments: [
+        // ld1 { v0.16b, v1.16b, v2.16b, v3.16b }, [x0], x1
+        ([0x00, 0x20, 0xC1, 0x4C] as [UInt8], "[x0], x1"),
+        // st1 { v0.16b, v1.16b, v2.16b }, [x0], x1
+        ([0x00, 0x60, 0x81, 0x4C], "[x0], x1"),
+        // ld4 { v0.16b, v1.16b, v2.16b, v3.16b }, [x0], x1
+        ([0x00, 0x00, 0xC1, 0x4C], "[x0], x1"),
+        // ld1r { v0.1d }, [x0], x3
+        ([0x00, 0xCC, 0xC3, 0x0D], "[x0], x3"),
+        // st1 { v31.s }[3], [sp], x6
+        ([0xFF, 0x93, 0x86, 0x4D], "[sp], x6"),
+        // ldapr x3, [x15], #8
+        ([0xE3, 0x09, 0xC0, 0xD9], "[x15], #8"),
+        // ldiapp x29, x5, [x21], #16
+        ([0xBD, 0x0A, 0x45, 0xD9], "[x21], #16"),
+    ])
+    func postIndexedWriteBack(bytes: [UInt8], printedAccess: String) throws {
+        let instruction = try #require(try Disassembler<AArch64>().decode(bytes, address: 0x1000).first)
+        #expect(instruction.operandsText.hasSuffix(printedAccess))
+        #expect(instruction.writesBackBaseRegister)
+        #expect(instruction.isPostIndex)
+    }
+
+    /// Options that change how an operand prints: a negative step as an unsigned
+    /// number, and x29 as `fp`.
+    @Test("printing options do not change what write-back is reported", arguments: [
+        // ldr x0, [x1], #-0x10
+        [0x20, 0x04, 0x5F, 0xF8] as [UInt8],
+        // ldp x29, x30, [sp], #-0x10
+        [0xFD, 0x7B, 0xFF, 0xA8],
+        // ld1 { v0.16b }, [x29], x1
+        [0xA0, 0x73, 0xC1, 0x4C],
+    ])
+    func writeBackUnderPrintingOptions(bytes: [UInt8]) throws {
+        let disassembler = try Disassembler<AArch64>(syntax: .capstoneRegisterAlias, unsignedImmediates: true)
+        let instruction = try #require(disassembler.decode(bytes, address: 0x1000).first)
+        #expect(instruction.writesBackBaseRegister)
+        #expect(instruction.isPostIndex)
+    }
+
+    @Test("a step in a register is the operand after the memory operand")
+    func registerStep() throws {
+        // ld1r { v0.1d }, [x0], x3
+        let operands = try withFirstInstruction([0x00, 0xCC, 0xC3, 0x0D]) { $0.operands }
+        #expect(operands.last?.register == .x3)
+        #expect(operands.dropLast().last?.memory?.base == .x0)
+        #expect(operands.dropLast().last?.memory?.displacement == 0)
     }
 
     /// Apple's AMX instructions sit in encoding space the architecture leaves
