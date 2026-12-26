@@ -6,9 +6,9 @@
 
 | 模块 | 路径 | 源码行数 | 最近深审 | 深审时的提交 | 未结的严重问题 |
 |------|------|---------|---------|-------------|---------------|
-| Capstone | `Sources/Capstone/`（手写部分） | 1,385 | 2026-12-26 | `d0a7c9a` | 3 |
+| Capstone | `Sources/Capstone/`（手写部分） | 1,385 | 2026-12-26 | `d0a7c9a` | 1 |
 | CapstoneEnumsGenerator | `Sources/CapstoneEnumsGenerator/`、`Sources/capstone-enums-generator/`、`Plugins/` | 1,382 | 2026-12-26 | `d0a7c9a` | 1 |
-| 清单与 CI | `Package.swift`、`.github/workflows/`、`.swiftlint.yml` | 301 | 2026-12-26 | `d0a7c9a` | 1 |
+| 清单与 CI | `Package.swift`、`.github/workflows/`、`.swiftlint.yml` | 301 | 2026-12-26 | `d0a7c9a` | 0 |
 | cstool | `Examples/cstool/` | 287 | 2026-12-26 | `d0a7c9a` | 0 |
 | 测试 | `Tests/` | 2,492 | 2026-12-26 | `d0a7c9a` | 0 |
 
